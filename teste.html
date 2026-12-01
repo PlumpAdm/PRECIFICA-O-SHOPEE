@@ -388,7 +388,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .cmpx .dn{color:var(--warn);font-weight:700}
 .cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
 .cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
-.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
 .cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
 .cmpx .eq .v{font-size:15px;font-weight:800}
@@ -661,9 +661,8 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      eq=anunDe(eq); var folga=aPr-eq;
-      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
-         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
     box.innerHTML=h;
   }
@@ -1101,7 +1100,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .cmpx .dn{color:var(--warn);font-weight:700}
 .cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
 .cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
-.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
 .cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
 .cmpx .eq .v{font-size:15px;font-weight:800}
@@ -1390,9 +1389,8 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      eq=anunDe(eq); var folga=aPr-eq;
-      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
-         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
     box.innerHTML=h;
   }
@@ -1847,7 +1845,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .cmpx .dn{color:var(--warn);font-weight:700}
 .cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
 .cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
-.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
 .cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
 .cmpx .eq .v{font-size:15px;font-weight:800}
@@ -2130,9 +2128,8 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      eq=anunDe(eq); var folga=aPr-eq;
-      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
-         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
     box.innerHTML=h;
   }
@@ -2571,7 +2568,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .cmpx .dn{color:var(--warn);font-weight:700}
 .cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
 .cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
-.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
 .cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
 .cmpx .eq .v{font-size:15px;font-weight:800}
@@ -2847,9 +2844,8 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      eq=anunDe(eq); var folga=aPr-eq;
-      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
-         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
     box.innerHTML=h;
   }
@@ -3289,7 +3285,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .cmpx .dn{color:var(--warn);font-weight:700}
 .cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
 .cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
-.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
 .cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
 .cmpx .eq .v{font-size:15px;font-weight:800}
@@ -3566,9 +3562,8 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      eq=anunDe(eq); var folga=aPr-eq;
-      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
-         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
     box.innerHTML=h;
   }
