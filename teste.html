@@ -396,6 +396,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .tables .sub{min-height:32px}
 @media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
 .pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.tables tr.cpago td{font-weight:700}
 .pin .inp{height:44px}
 .pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
 .pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
@@ -684,6 +685,15 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
   function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
   function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: mostra preço do anúncio, o desconto do cupom e o que o cliente paga
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    var ini=&#x27;&lt;tr&gt;&lt;td&gt;Preço no anúncio&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(anun)+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;+
+            &#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var rest=html.slice(i).replace(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;,&#x27;&lt;tr class=&quot;cpago&quot;&gt;&lt;td&gt;Cliente paga&lt;/td&gt;&#x27;);
+    return html.slice(0,i)+ini+rest;
+  }
   function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
@@ -873,9 +883,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
     var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
@@ -1150,6 +1164,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .tables .sub{min-height:32px}
 @media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
 .pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.tables tr.cpago td{font-weight:700}
 .pin .inp{height:44px}
 .pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
 .pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
@@ -1454,6 +1469,15 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
   function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
   function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: mostra preço do anúncio, o desconto do cupom e o que o cliente paga
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    var ini=&#x27;&lt;tr&gt;&lt;td&gt;Preço no anúncio&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(anun)+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;+
+            &#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var rest=html.slice(i).replace(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;,&#x27;&lt;tr class=&quot;cpago&quot;&gt;&lt;td&gt;Cliente paga&lt;/td&gt;&#x27;);
+    return html.slice(0,i)+ini+rest;
+  }
   function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
@@ -1645,9 +1669,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
     var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
@@ -1937,6 +1965,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .tables .sub{min-height:32px}
 @media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
 .pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.tables tr.cpago td{font-weight:700}
 .pin .inp{height:44px}
 .pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
 .pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
@@ -2235,6 +2264,15 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
   function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
   function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: mostra preço do anúncio, o desconto do cupom e o que o cliente paga
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    var ini=&#x27;&lt;tr&gt;&lt;td&gt;Preço no anúncio&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(anun)+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;+
+            &#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var rest=html.slice(i).replace(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;,&#x27;&lt;tr class=&quot;cpago&quot;&gt;&lt;td&gt;Cliente paga&lt;/td&gt;&#x27;);
+    return html.slice(0,i)+ini+rest;
+  }
   function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
@@ -2425,9 +2463,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
     var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
@@ -2702,6 +2744,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .tables .sub{min-height:32px}
 @media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
 .pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.tables tr.cpago td{font-weight:700}
 .pin .inp{height:44px}
 .pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
 .pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
@@ -2993,6 +3036,15 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
   function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
   function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: mostra preço do anúncio, o desconto do cupom e o que o cliente paga
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    var ini=&#x27;&lt;tr&gt;&lt;td&gt;Preço no anúncio&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(anun)+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;+
+            &#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var rest=html.slice(i).replace(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;,&#x27;&lt;tr class=&quot;cpago&quot;&gt;&lt;td&gt;Cliente paga&lt;/td&gt;&#x27;);
+    return html.slice(0,i)+ini+rest;
+  }
   function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
@@ -3185,9 +3237,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
     var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
@@ -3461,6 +3517,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 .tables .sub{min-height:32px}
 @media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
 .pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.tables tr.cpago td{font-weight:700}
 .pin .inp{height:44px}
 .pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
 .pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
@@ -3753,6 +3810,15 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
   function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
   function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: mostra preço do anúncio, o desconto do cupom e o que o cliente paga
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    var ini=&#x27;&lt;tr&gt;&lt;td&gt;Preço no anúncio&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(anun)+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;+
+            &#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var rest=html.slice(i).replace(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;,&#x27;&lt;tr class=&quot;cpago&quot;&gt;&lt;td&gt;Cliente paga&lt;/td&gt;&#x27;);
+    return html.slice(0,i)+ini+rest;
+  }
   function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
@@ -3946,9 +4012,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
     var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
