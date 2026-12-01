@@ -122,6 +122,25 @@ tbody tr:last-child td{border-bottom:0}
   #banco{max-width:none;padding:16px 28px 48px}
   .sub{margin-bottom:12px}
 }
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:20px}
+.hrow .hint{margin-top:0;min-height:0;min-width:0}
+.regst{display:none;align-items:center;gap:5px;font-size:11px;line-height:14px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.bar > button{margin-bottom:24px !important}
+.regst.pend{display:inline-flex;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+.regst.ok{display:inline-flex;background:var(--profit-soft);color:var(--profit);border:1px solid var(--profit)}
+#btnReg.pulse{box-shadow:0 0 0 3px var(--warn-soft),0 0 0 4px var(--warn)}
+.testbar{background:#FFE9A8;color:#5A4300;text-align:center;font-size:13px;font-weight:700;padding:8px 12px}
+.ask{max-width:460px}
+.ask p{margin:10px 0 0;font-size:14px;line-height:1.45}
+.users button.add{border-style:dashed;color:var(--muted)}
+.gate.on,#askOv.on{align-items:center}
+.gate .modal{max-width:440px}
+.gate .f:first-of-type{margin-top:16px}
+.userbar{display:flex;gap:8px;align-items:center}
+.ubtn{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.ubtn b{font-weight:800}
+body.locked .top,body.locked iframe,body.locked #banco{filter:blur(6px);pointer-events:none;user-select:none}
+@media (min-width:1700px){.head2{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}}
 </style>
 </head>
 <body>
@@ -131,7 +150,7 @@ tbody tr:last-child td{border-bottom:0}
       <h1>Precificação Marketplaces</h1>
       <p class="sub">Shopee, Mercado Livre, TikTok Shop, Temu e Shein com as taxas de cada plataforma calculadas automaticamente.</p>
     </div>
-    <button type="button" class="dbbtn" data-t="banco" aria-pressed="false">&#9638; Banco de dados</button>
+    <div class="userbar"><button type="button" class="ubtn" id="ubtn" title="Trocar usuário">&#128100; <b id="uName">—</b></button><button type="button" class="dbbtn" data-t="banco" aria-pressed="false">&#9638; Banco de dados</button></div>
   </div>
 
   <div class="head2">
@@ -143,7 +162,7 @@ tbody tr:last-child td{border-bottom:0}
         <div class="inp"><input id="prodIn" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="prodMenu" placeholder="Digite SKU, nome ou cód. fábrica, ou clique na seta" autocomplete="off"><button type="button" class="cbtn" id="prodBtn" aria-label="Mostrar todos os produtos" tabindex="-1">&#9662;</button></div>
         <ul class="menu" id="prodMenu" role="listbox"></ul>
       </div>
-      <div class="hint" id="prodHint"></div>
+      <div class="hrow"><div class="hint" id="prodHint"></div><div class="regst" id="regSt" role="status"></div></div>
     </div>
     <button type="button" class="primary" id="btnReg">Registrar simulação</button>
   </div>
@@ -347,11 +366,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -363,6 +382,63 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.tables &gt; *,.hero &gt; *{min-width:0}
+@media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -409,7 +485,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -437,28 +513,22 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Shopee (CNPJ)&lt;/summary&gt;
@@ -601,6 +671,59 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
   }
 
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: preço de venda = preço do anúncio (igual ao sugerido); o cupom entra como desconto
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    html=html.replace(/(&lt;tr&gt;&lt;td&gt;Preço de venda&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;[^&lt;]*&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;)[^&lt;]*(&lt;\/td&gt;)/, &#x27;$1&#x27;+brl(anun)+&#x27;$2&#x27;);
+    var row=&#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var j=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Custo do produto&lt;/td&gt;&#x27;); if(j&lt;0) return html;
+    return html.slice(0,j)+row+html.slice(j);
+  }
+  function cmpRender(pr, sg, p, aPr, aSg){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat([
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ]);
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
+  }
+
   function simChips(){
     var box=document.getElementById(&quot;simH&quot;); if(!box) return;
     var trs=document.querySelectorAll(&quot;#tSim tbody tr&quot;), h=&quot;&quot;;
@@ -724,7 +847,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       if(cp &amp;&amp; cp.c&gt;0){
         var semAj = breakdown(cp.semAjuste, p);
         var cupTxt = cp.tipo===&quot;pct&quot; ? fmtN(cp.c)+&quot;%&quot; : brl(cp.c);
-        $(&quot;promoS&quot;).innerHTML += &quot;&lt;br&gt;Com cupom de &quot;+cupTxt+&quot; o cliente paga &lt;b&gt;&quot;+brl(pagoP)+&quot;&lt;/b&gt;&quot;;
+        
         $(&quot;subPromo&quot;).textContent += &quot; · valores após o cupom (cliente paga &quot;+brl(pagoP)+&quot;)&quot;;
         alerts.push([&quot;Cupom de &quot;+cupTxt+&quot;: o preço promocional foi ajustado para &quot;+brl(promoP)+&quot; para manter a margem. Sem esse ajuste, vendendo a &quot;+brl(target)+&quot; com o cupom, o lucro cairia para &quot;+brl(semAj.lucro)+&quot; (&quot;+pct(semAj.mCusto)+&quot; sobre o custo).&quot;, false]);
       }
@@ -755,12 +878,18 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -1004,11 +1133,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -1020,6 +1149,63 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.tables &gt; *,.hero &gt; *{min-width:0}
+@media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -1071,7 +1257,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -1104,28 +1290,22 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas do Mercado Livre&lt;/summary&gt;
@@ -1274,6 +1454,59 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
   }
 
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: preço de venda = preço do anúncio (igual ao sugerido); o cupom entra como desconto
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    html=html.replace(/(&lt;tr&gt;&lt;td&gt;Preço de venda&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;[^&lt;]*&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;)[^&lt;]*(&lt;\/td&gt;)/, &#x27;$1&#x27;+brl(anun)+&#x27;$2&#x27;);
+    var row=&#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var j=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Custo do produto&lt;/td&gt;&#x27;); if(j&lt;0) return html;
+    return html.slice(0,j)+row+html.slice(j);
+  }
+  function cmpRender(pr, sg, p, aPr, aSg){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat([
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ]);
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
+  }
+
   function simChips(){
     var box=document.getElementById(&quot;simH&quot;); if(!box) return;
     var trs=document.querySelectorAll(&quot;#tSim tbody tr&quot;), h=&quot;&quot;;
@@ -1399,7 +1632,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       if(cp &amp;&amp; cp.c&gt;0){
         var semAj = breakdown(cp.semAjuste, p);
         var cupTxt = cp.tipo===&quot;pct&quot; ? fmtN(cp.c)+&quot;%&quot; : brl(cp.c);
-        $(&quot;promoS&quot;).innerHTML += &quot;&lt;br&gt;Com cupom de &quot;+cupTxt+&quot; o cliente paga &lt;b&gt;&quot;+brl(pagoP)+&quot;&lt;/b&gt;&quot;;
+        
         $(&quot;subPromo&quot;).textContent += &quot; · valores após o cupom (cliente paga &quot;+brl(pagoP)+&quot;)&quot;;
         alerts.push([&quot;Cupom de &quot;+cupTxt+&quot;: o preço promocional foi ajustado para &quot;+brl(promoP)+&quot; para manter a margem. Sem esse ajuste, vendendo a &quot;+brl(target)+&quot; com o cupom, o lucro cairia para &quot;+brl(semAj.lucro)+&quot; (&quot;+pct(semAj.mCusto)+&quot; sobre o custo).&quot;, false]);
       }
@@ -1430,12 +1663,18 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     [&quot;classico&quot;,&quot;premium&quot;].forEach(function(t){
       var pp = Object.assign({}, p, {tipo:t}), mp = minPrice(pp);
@@ -1694,11 +1933,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -1710,6 +1949,63 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.tables &gt; *,.hero &gt; *{min-width:0}
+@media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -1756,7 +2052,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -1784,28 +2080,22 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas do TikTok Shop&lt;/summary&gt;
@@ -1958,6 +2248,59 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
   }
 
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: preço de venda = preço do anúncio (igual ao sugerido); o cupom entra como desconto
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    html=html.replace(/(&lt;tr&gt;&lt;td&gt;Preço de venda&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;[^&lt;]*&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;)[^&lt;]*(&lt;\/td&gt;)/, &#x27;$1&#x27;+brl(anun)+&#x27;$2&#x27;);
+    var row=&#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var j=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Custo do produto&lt;/td&gt;&#x27;); if(j&lt;0) return html;
+    return html.slice(0,j)+row+html.slice(j);
+  }
+  function cmpRender(pr, sg, p, aPr, aSg){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat([
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ]);
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
+  }
+
   function simChips(){
     var box=document.getElementById(&quot;simH&quot;); if(!box) return;
     var trs=document.querySelectorAll(&quot;#tSim tbody tr&quot;), h=&quot;&quot;;
@@ -2082,7 +2425,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       if(cp &amp;&amp; cp.c&gt;0){
         var semAj = breakdown(cp.semAjuste, p);
         var cupTxt = cp.tipo===&quot;pct&quot; ? fmtN(cp.c)+&quot;%&quot; : brl(cp.c);
-        $(&quot;promoS&quot;).innerHTML += &quot;&lt;br&gt;Com cupom de &quot;+cupTxt+&quot; o cliente paga &lt;b&gt;&quot;+brl(pagoP)+&quot;&lt;/b&gt;&quot;;
+        
         $(&quot;subPromo&quot;).textContent += &quot; · valores após o cupom (cliente paga &quot;+brl(pagoP)+&quot;)&quot;;
         alerts.push([&quot;Cupom de &quot;+cupTxt+&quot;: o preço promocional foi ajustado para &quot;+brl(promoP)+&quot; para manter a margem. Sem esse ajuste, vendendo a &quot;+brl(target)+&quot; com o cupom, o lucro cairia para &quot;+brl(semAj.lucro)+&quot; (&quot;+pct(semAj.mCusto)+&quot; sobre o custo).&quot;, false]);
       }
@@ -2113,12 +2456,18 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -2362,11 +2711,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -2378,6 +2727,63 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.tables &gt; *,.hero &gt; *{min-width:0}
+@media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -2424,7 +2830,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -2452,28 +2858,22 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Temu&lt;/summary&gt;
@@ -2619,6 +3019,59 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
   }
 
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: preço de venda = preço do anúncio (igual ao sugerido); o cupom entra como desconto
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    html=html.replace(/(&lt;tr&gt;&lt;td&gt;Preço de venda&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;[^&lt;]*&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;)[^&lt;]*(&lt;\/td&gt;)/, &#x27;$1&#x27;+brl(anun)+&#x27;$2&#x27;);
+    var row=&#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var j=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Custo do produto&lt;/td&gt;&#x27;); if(j&lt;0) return html;
+    return html.slice(0,j)+row+html.slice(j);
+  }
+  function cmpRender(pr, sg, p, aPr, aSg){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat([
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ]);
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
+  }
+
   function simChips(){
     var box=document.getElementById(&quot;simH&quot;); if(!box) return;
     var trs=document.querySelectorAll(&quot;#tSim tbody tr&quot;), h=&quot;&quot;;
@@ -2745,7 +3198,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       if(cp &amp;&amp; cp.c&gt;0){
         var semAj = breakdown(cp.semAjuste, p);
         var cupTxt = cp.tipo===&quot;pct&quot; ? fmtN(cp.c)+&quot;%&quot; : brl(cp.c);
-        $(&quot;promoS&quot;).innerHTML += &quot;&lt;br&gt;Com cupom de &quot;+cupTxt+&quot; o cliente paga &lt;b&gt;&quot;+brl(pagoP)+&quot;&lt;/b&gt;&quot;;
+        
         $(&quot;subPromo&quot;).textContent += &quot; · valores após o cupom (cliente paga &quot;+brl(pagoP)+&quot;)&quot;;
         alerts.push([&quot;Cupom de &quot;+cupTxt+&quot;: o preço promocional foi ajustado para &quot;+brl(promoP)+&quot; para manter a margem. Sem esse ajuste, vendendo a &quot;+brl(target)+&quot; com o cupom, o lucro cairia para &quot;+brl(semAj.lucro)+&quot; (&quot;+pct(semAj.mCusto)+&quot; sobre o custo).&quot;, false]);
       }
@@ -2776,12 +3229,18 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -3024,11 +3483,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -3040,6 +3499,63 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.tables &gt; *,.hero &gt; *{min-width:0}
+@media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:minmax(0,320px);gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -3086,7 +3602,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -3114,28 +3630,22 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Shein&lt;/summary&gt;
@@ -3282,6 +3792,59 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
   }
 
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function vazio(html){ return html.replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;); }
+  // com cupom: preço de venda = preço do anúncio (igual ao sugerido); o cupom entra como desconto
+  function comCupom(html, anun, pago){
+    var k=cupomCfg(), i=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Preço de venda&lt;/td&gt;&#x27;); if(i&lt;0) return html;
+    html=html.replace(/(&lt;tr&gt;&lt;td&gt;Preço de venda&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;[^&lt;]*&lt;\/td&gt;&lt;td class=&quot;n&quot;&gt;)[^&lt;]*(&lt;\/td&gt;)/, &#x27;$1&#x27;+brl(anun)+&#x27;$2&#x27;);
+    var row=&#x27;&lt;tr&gt;&lt;td&gt;Cupom do vendedor&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+(k.t===&quot;pct&quot;?pct(k.c/100):&quot;&quot;)+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+brl(-(anun-pago))+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    var j=html.indexOf(&#x27;&lt;tr&gt;&lt;td&gt;Custo do produto&lt;/td&gt;&#x27;); if(j&lt;0) return html;
+    return html.slice(0,j)+row+html.slice(j);
+  }
+  function cmpRender(pr, sg, p, aPr, aSg){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat([
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ]);
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      eq=anunDe(eq);
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Somente custo (lucro zero)&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
+  }
+
   function simChips(){
     var box=document.getElementById(&quot;simH&quot;); if(!box) return;
     var trs=document.querySelectorAll(&quot;#tSim tbody tr&quot;), h=&quot;&quot;;
@@ -3409,7 +3972,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       if(cp &amp;&amp; cp.c&gt;0){
         var semAj = breakdown(cp.semAjuste, p);
         var cupTxt = cp.tipo===&quot;pct&quot; ? fmtN(cp.c)+&quot;%&quot; : brl(cp.c);
-        $(&quot;promoS&quot;).innerHTML += &quot;&lt;br&gt;Com cupom de &quot;+cupTxt+&quot; o cliente paga &lt;b&gt;&quot;+brl(pagoP)+&quot;&lt;/b&gt;&quot;;
+        
         $(&quot;subPromo&quot;).textContent += &quot; · valores após o cupom (cliente paga &quot;+brl(pagoP)+&quot;)&quot;;
         alerts.push([&quot;Cupom de &quot;+cupTxt+&quot;: o preço promocional foi ajustado para &quot;+brl(promoP)+&quot; para manter a margem. Sem esse ajuste, vendendo a &quot;+brl(target)+&quot; com o cupom, o lucro cairia para &quot;+brl(semAj.lucro)+&quot; (&quot;+pct(semAj.mCusto)+&quot; sobre o custo).&quot;, false]);
       }
@@ -3440,12 +4003,18 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = vazio(promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    if(cupomCfg().c&gt;0 &amp;&amp; promoBd){
+      $(&quot;tPromo&quot;).innerHTML = comCupom($(&quot;tPromo&quot;).innerHTML, promoP, promoBd.P);
+      $(&quot;tSim&quot;).innerHTML = sp&gt;0 ? comCupom($(&quot;tSim&quot;).innerHTML, sp, sb.P) : vazio($(&quot;tPromo&quot;).innerHTML);
+    }
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -3507,14 +4076,14 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     <h2>Banco de dados de simulações</h2>
     <div class="note">Somente leitura. Cada registro vem do botão "Registrar simulação" e fica salvo na Planilha Google.</div>
     <div class="lock" id="lockBox">
-      <p>Digite a senha da equipe para ver o banco de dados. Ela fica salva neste navegador.</p>
+      <p>O banco de dados tem senha própria. Ela é pedida toda vez que você abre o banco.</p>
       <div class="r">
-        <div class="inp"><input id="lockPw" type="password" autocomplete="current-password" placeholder="Senha da equipe"></div>
+        <div class="inp"><input id="lockPw" type="password" autocomplete="current-password" placeholder="Senha do banco de dados"></div>
         <button type="button" class="primary" id="lockBtn">Entrar</button>
       </div>
     </div>
     <div class="tools" id="bancoTools">
-      <div class="inp"><input id="fTxt" placeholder="Filtrar por SKU, produto, cód. fábrica ou motivo"></div>
+      <div class="inp"><input id="fTxt" placeholder="Filtrar por SKU, produto, cód. fábrica, motivo ou responsável"></div>
       <div class="inp" style="flex:0 0 240px;min-width:0"><select id="fMk" aria-label="Filtrar marketplace"><option value="">Todos os marketplaces</option></select></div>
       <button type="button" id="btnLoad">Atualizar</button>
       <button type="button" id="btnCsv">Exportar CSV</button>
@@ -3530,7 +4099,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
         <button type="button" id="cfgSave">Salvar</button>
       </div>
       <p style="margin-top:12px">Senha da equipe salva neste navegador.</p>
-      <div class="r"><button type="button" id="logoutBtn">Esquecer senha neste navegador</button></div>
+      <div class="r"><button type="button" id="logoutBtn">Sair e esquecer a senha da equipe neste navegador</button></div>
     </details>
   </div>
 </section>
@@ -3544,6 +4113,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       <div class="f"><label class="l" for="mSku">SKU</label><div class="inp"><input id="mSku" maxlength="60"></div></div>
       <div class="f"><label class="l" for="mProd">Produto</label><div class="inp"><input id="mProd" maxlength="160"></div></div>
       <div class="f"><label class="l" for="mCod">Cód. fábrica</label><div class="inp"><input id="mCod" maxlength="60"></div></div>
+    </div>
+    <div class="f"><span class="l" id="usrLbl">Responsável <em class="req">obrigatório</em></span>
+      <div class="chips users" id="usrChips" role="radiogroup" aria-labelledby="usrLbl"></div>
+      <div class="inp" id="usrNovoBox" style="display:none;margin-top:8px"><input id="usrNovo" maxlength="60" placeholder="Nome de quem está registrando"></div>
     </div>
     <div class="f"><span class="l" id="motLbl">Motivo <em class="req">obrigatório</em></span>
       <div class="chips" role="radiogroup" aria-labelledby="motLbl">
@@ -3562,6 +4135,25 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   </div>
 </div>
 
+<div class="ov gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="modal">
+    <h2 id="gTitle">Entrar na calculadora</h2>
+    <div class="note">Escolha quem está usando. Os registros saem no seu nome.</div>
+    <div class="f"><span class="l" id="gUsrLbl">Usuário</span><div class="chips" id="gUsr" role="radiogroup" aria-labelledby="gUsrLbl"></div></div>
+    <div class="f" id="gPwBox"><label class="l" for="gPw">Senha da equipe</label><div class="inp"><input id="gPw" type="password" autocomplete="current-password"></div><div class="hint">Pedida só na primeira vez neste navegador.</div></div>
+    <div class="msg" id="gMsg"></div>
+    <div class="acts"><button type="button" class="primary" id="gGo">Entrar</button></div>
+  </div>
+</div>
+
+<div class="ov" id="askOv" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="modal ask">
+    <h2 id="askTitle">Simulação não registrada</h2>
+    <p id="askTxt"></p>
+    <div class="acts"><button type="button" id="askNo">Não registrar</button><button type="button" class="primary" id="askYes">Registrar agora</button></div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -3574,7 +4166,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   var KEYS=["custo","margem","emb","vend","ads","afil","cupomTipo","cupomVal","nf","desc","arred"];
   var ids=["shopee","ml","tiktok","temu","shein"];
   var NOMES={shopee:"Shopee",ml:"Mercado Livre",tiktok:"TikTok Shop",temu:"Temu",shein:"Shein"};
-  var LS_TAB="mkPricing.tab", LS_URL="mkPricing.sheetUrl", LS_PROD="mkPricing.produtos", LS_KEY="mkPricing.key";
+  var SS_USR="mkPricing.sessUser", bancoKey="", LS_SEL="mkPricing.sel", LS_TAB="mkPricing.tab", LS_URL="mkPricing.sheetUrl", LS_PROD="mkPricing.produtos", LS_KEY="mkPricing.key";
   var $=function(id){return document.getElementById(id);};
   function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -3597,6 +4189,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   var cur="shopee";
 
   function show(k){
+    if(k!=="banco"){ bancoKey=""; regCache=null; }
     cur=k;
     ids.forEach(function(x){fr(x).classList.toggle("on",x===k);});
     $("banco").classList.toggle("on",k==="banco");
@@ -3604,9 +4197,9 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     $("btnReg").disabled = k==="banco";
     document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===k);}); document.querySelector(".dbbtn").setAttribute("aria-pressed", k==="banco");
     lsSet(LS_TAB,k);
-    if(k==="banco") loadReg(); else setTimeout(function(){fit(k);},30);
+    if(k==="banco") loadReg(); else setTimeout(function(){fit(k); checkProd();},30);
   }
-  document.querySelectorAll(".tabs button, .dbbtn").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);});});
+  document.querySelectorAll(".tabs button, .dbbtn").forEach(function(b){b.addEventListener("click",function(){ if(b.dataset.t===cur) return; guard(function(){ show(b.dataset.t); if(b.dataset.t!=="banco" && sel) touched=true; later(); }); });});
 
   // sincronização entre abas
   var busy=false;
@@ -3629,10 +4222,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var d=doc(k); if(!d) return;
       KEYS.forEach(function(key){
         var el=d.querySelector('[data-key="'+key+'"]'); if(!el) return;
-        ["input","change"].forEach(function(ev){el.addEventListener(ev,function(){push(k,key,el.value); if(key==="custo") checkProd();});});
+        ["input","change"].forEach(function(ev){el.addEventListener(ev,function(e){push(k,key,el.value); if(key==="custo") checkProd(); if(e.isTrusted){touched=true;} later();});});
       });
       try{new (fr(k).contentWindow.ResizeObserver)(function(){fit(k);}).observe(d.body);}catch(e){}
-      d.addEventListener("click",function(){setTimeout(function(){fit(k);},30);});
+      d.addEventListener("click",function(){setTimeout(function(){fit(k);},30); later();});
       fit(k);
     });
   });
@@ -3649,21 +4242,22 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function loadProd(){
     var u=url(); drawProd(); if(!u||!key()) return;
     api("produtos").then(function(j){
-      if(j&&j.ok&&j.rows&&j.rows.length){ produtos=j.rows; lsSet(LS_PROD,JSON.stringify(produtos)); }
+      if(j&&j.ok&&j.rows&&j.rows.length){ produtos=j.rows; lsSet(LS_PROD,JSON.stringify(produtos)); if(sel){ var ns=produtos.filter(function(x){return x.sku===sel.sku;})[0]; if(ns){ sel=ns; $("prodIn").value=label(ns); } } }
       drawProd();
     }).catch(function(){ if(!produtos.length) $("prodHint").textContent="Não foi possível carregar os produtos da planilha."; });
   }
   function pick(){
-    var v=$("prodIn").value.trim(); if(!v){ sel=null; drawProd(); return; }
+    var v=$("prodIn").value.trim(); if(!v){ sel=null; lsDel(LS_SEL); drawProd(); return; }
     var p=produtos.filter(function(x){return label(x)===v;})[0] ||
           produtos.filter(function(x){var t=v.toLowerCase(); return (x.sku&&x.sku.toLowerCase()===t)||(x.cod&&x.cod.toLowerCase()===t);})[0];
-    if(!p){ sel=null; $("prodHint").textContent="Escolha um produto da lista."; return; }
-    sel=p; $("prodIn").value=label(p);
+    if(!p){ sel=null; lsDel(LS_SEL); $("prodHint").textContent="Escolha um produto da lista."; return; }
+    sel=p; lsSet(LS_SEL,p.sku); $("prodIn").value=label(p);
     var c=p.custo.toFixed(2).replace(".",",");
     var target = cur==="banco" ? "shopee" : cur;
     setField(target,"custo",c);
     if(!$("sync").checked) ids.forEach(function(k){ if(k!==target) setField(k,"custo",c); });
     $("prodHint").innerHTML = "Custo carregado: <b>"+brl(p.custo)+"</b>";
+    touched=true; later();
   }
   function checkProd(){
     if(!sel) return; var d=doc(cur==="banco"?"shopee":cur); if(!d) return;
@@ -3685,7 +4279,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     $("prodMenu").classList.add("on"); $("prodIn").setAttribute("aria-expanded","true");
   }
   function closeMenu(){ $("prodMenu").classList.remove("on"); $("prodIn").setAttribute("aria-expanded","false"); }
-  function choose(p){ $("prodIn").value=label(p); closeMenu(); pick(); $("prodIn").blur(); }
+  function choose(p){ closeMenu(); if(sel && p.sku!==sel.sku && pendente()){ $("prodIn").value=label(sel); $("prodIn").blur(); guard(function(){ $("prodIn").value=label(p); pick(); }); return; } $("prodIn").value=label(p); pick(); $("prodIn").blur(); }
   function hi(i){
     var li=$("prodMenu").querySelectorAll("li[data-i]"); if(!li.length) return;
     act=(i+li.length)%li.length; li.forEach(function(x,j){x.classList.toggle("act",j===act);}); li[act].scrollIntoView({block:"nearest"});
@@ -3705,7 +4299,33 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     else if(e.key==="Escape"){ closeMenu(); if(sel) $("prodIn").value=label(sel); }
   });
   $("prodMenu").addEventListener("mousedown",function(e){ var li=e.target.closest("li[data-i]"); if(!li) return; e.preventDefault(); choose(menuItems[+li.dataset.i]); });
-  $("prodIn").addEventListener("blur",function(){ setTimeout(function(){ closeMenu(); if(sel && $("prodIn").value!==label(sel)){ var v=$("prodIn").value.trim(); if(!v) { sel=null; drawProd(); } else pick(); } },120); });
+  $("prodIn").addEventListener("blur",function(){ setTimeout(function(){ closeMenu(); if(sel && $("prodIn").value!==label(sel)){ var v=$("prodIn").value.trim(); if(!v) { sel=null; lsDel(LS_SEL); drawProd(); } else pick(); } },120); });
+
+  // ---------- controle de registro pendente ----------
+  var TESTE=false;
+  var USUARIOS=["Kaique","André","Gabriel","Sthefany","ECOM"];
+  var LS_USR="mkPricing.usuario";
+  var touched=false, registrados={}, depois=null;
+  function sig(){ var s=takeSnap(); if(!s) return ""; return [sel?sel.sku:"", s.marketplace, s.custo, s.markup, s.ads, s.afiliado, s.nf, s.cupomTipo, s.cupomVal, s.precoPromo, s.precoCheio].join("|"); }
+  function pendente(){ if(cur==="banco"||!touched) return false; var s=takeSnap(); if(!s||!(s.custo>0)) return false; return !registrados[sig()]; }
+  function nomeAtual(){ var s=takeSnap(); return (sel?sel.produto:"Produto sem cadastro")+" – "+(s?s.marketplace:NOMES[cur]); }
+  function refreshSt(){
+    var el=$("regSt"); if(!el) return;
+    if(cur==="banco"){ el.className="regst"; $("btnReg").classList.remove("pulse"); return; }
+    if(pendente()){ el.className="regst pend"; el.textContent="⚠ Simulação não registrada"; $("btnReg").classList.add("pulse"); }
+    else if(touched && registrados[sig()]){ el.className="regst ok"; el.textContent="✓ Registrado"; $("btnReg").classList.remove("pulse"); }
+    else { el.className="regst"; $("btnReg").classList.remove("pulse"); }
+  }
+  function later(){ setTimeout(refreshSt,60); }
+  // antes de trocar de produto ou de marketplace
+  function guard(acao){
+    if(!pendente()){ acao(); return; }
+    depois=acao;
+    $("askTxt").innerHTML="Você não registrou o preço do <b>"+esc(nomeAtual())+"</b>.";
+    $("askOv").classList.add("on"); setTimeout(function(){$("askYes").focus();},30);
+  }
+  $("askNo").addEventListener("click",function(){ $("askOv").classList.remove("on"); touched=false; var a=depois; depois=null; if(a) a(); });
+  $("askYes").addEventListener("click",function(){ $("askOv").classList.remove("on"); openReg(); });
 
   // ---------- registro ----------
   var snap=null;
@@ -3723,11 +4343,23 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   var motSel="";
   function setMot(m){
     motSel=m;
-    document.querySelectorAll(".chips button").forEach(function(b){var on=b.dataset.m===m; b.classList.toggle("on",on); b.setAttribute("aria-checked",on);});
+    document.querySelectorAll(".chips button[data-m]").forEach(function(b){var on=b.dataset.m===m; b.classList.toggle("on",on); b.setAttribute("aria-checked",on);});
     $("motOutroBox").style.display = m==="Outro" ? "" : "none";
     if(m==="Outro") setTimeout(function(){$("mMot").focus();},10);
   }
-  document.querySelectorAll(".chips button").forEach(function(b){b.addEventListener("click",function(){setMot(b.dataset.m);});});
+  document.querySelectorAll(".chips button[data-m]").forEach(function(b){b.addEventListener("click",function(){setMot(b.dataset.m);});});
+  var usrSel="";
+  function drawUsr(){
+    var lista=USUARIOS.slice();
+    $("usrChips").innerHTML=lista.map(function(u){return '<button type="button" role="radio" data-u="'+esc(u)+'">'+esc(u)+'</button>';}).join("");
+    $("usrChips").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){setUsr(b.dataset.u);});});
+  }
+  function setUsr(u){
+    usrSel=u||"";
+    $("usrChips").querySelectorAll("button").forEach(function(b){var on=b.dataset.u===usrSel; b.classList.toggle("on",on); b.setAttribute("aria-checked",on);});
+    $("usrNovoBox").style.display = usrSel==="+" ? "" : "none";
+    if(usrSel==="+") setTimeout(function(){$("usrNovo").focus();},10);
+  }
   function msg(el,txt,ok){ el.textContent=txt; el.className="msg on "+(ok?"ok":"err"); }
   function openReg(){
     if($("prodIn").value.trim() && (!sel || $("prodIn").value!==label(sel))) pick();
@@ -3740,12 +4372,12 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       ["Preço promocional",brl(snap.precoPromo)],["Preço cheio",brl(snap.precoCheio)],["Lucro",brl(snap.lucro)]]
       .map(function(x){return '<div><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>';}).join("");
     $("mSku").value = sel ? sel.sku : ""; $("mProd").value = sel ? sel.produto : ""; $("mCod").value = sel ? (sel.cod||"") : "";
-    $("mMot").value=""; setMot(""); $("mPwBox").style.display = key() ? "none" : ""; $("mPw").value=""; $("mMsg").className="msg";
+    $("mMot").value=""; setMot(""); drawUsr(); $("usrNovo").value=""; setUsr(usuarioAtual()||""); $("mPwBox").style.display = (key()||TESTE) ? "none" : ""; $("mPw").value=""; $("mMsg").className="msg";
     $("mSave").disabled=false;
     $("ov").classList.add("on"); setTimeout(function(){ if(!$("mSku").value) $("mSku").focus(); },30);
   }
   function alertBox(t){ $("prodHint").textContent=t; $("prodIn").focus(); }
-  function closeReg(){ $("ov").classList.remove("on"); }
+  function closeReg(){ $("ov").classList.remove("on"); depois=null; }
   $("btnReg").addEventListener("click",openReg);
   $("mCancel").addEventListener("click",closeReg);
   $("ov").addEventListener("click",function(e){ if(e.target===$("ov")) closeReg(); });
@@ -3754,27 +4386,32 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   $("mSave").addEventListener("click",function(){
     var u=url();
     var sku=$("mSku").value.trim(), mot = motSel==="Outro" ? $("mMot").value.trim() : motSel;
-    if(!u){ msg($("mMsg"),"Configure a URL da planilha na aba Banco de dados antes de registrar.",false); return; }
+    if(!u && !TESTE){ msg($("mMsg"),"Configure a URL da planilha na aba Banco de dados antes de registrar.",false); return; }
     if(!sku){ msg($("mMsg"),"Informe o SKU.",false); $("mSku").focus(); return; }
+    var usr = usrSel==="+" ? $("usrNovo").value.trim() : usrSel;
+    if(!usrSel){ msg($("mMsg"),"Escolha o responsável.",false); return; }
+    if(!usr){ msg($("mMsg"),"Digite o nome do responsável.",false); $("usrNovo").focus(); return; }
     if(!motSel){ msg($("mMsg"),"Escolha o motivo da precificação.",false); return; }
     if(!mot){ msg($("mMsg"),"Descreva o motivo no campo Outro.",false); $("mMot").focus(); return; }
     if(motSel==="Outro") mot="Outro: "+mot;
+    function okReg(){ lsSet(LS_USR,usr); registrados[sig()]=1; refreshSt(); var a=depois; setTimeout(function(){ closeReg(); if(a) a(); later(); },900); }
+    if(TESTE){ $("mSave").disabled=true; msg($("mMsg"),"Registrado (teste: não foi para a planilha). Responsável: "+usr+" · Motivo: "+mot,true); okReg(); return; }
     var k=key() || $("mPw").value;
     if(!k){ msg($("mMsg"),"Digite a senha da equipe.",false); $("mPw").focus(); return; }
-    var row={sku:sku, motivo:mot, custo:snap.custo, markup:snap.markup,
+    var row={sku:sku, motivo:mot, responsavel:usr, custo:snap.custo, markup:snap.markup,
       ads:snap.ads, afiliado:snap.afiliado, nf:snap.nf,
       cupom: snap.cupomTipo==="rs" ? snap.cupomVal : 0, cupomPct: snap.cupomTipo==="pct" ? snap.cupomVal : 0,
       produto:$("mProd").value.trim(), codFabrica:$("mCod").value.trim(), marketplace:snap.marketplace, precoPromo:snap.precoPromo, precoCheio:snap.precoCheio, lucro:snap.lucro};
     $("mSave").disabled=true; msg($("mMsg"),"Registrando...",true);
     api("registrar",{dados:row},k).then(function(j){
       if(j && j.auth===false){ lsDel(LS_KEY); $("mPwBox").style.display=""; $("mPw").value=""; $("mSave").disabled=false; msg($("mMsg"),"Senha incorreta.",false); $("mPw").focus(); return; }
-      if(j && j.ok){ if(!key()){ lsSet(LS_KEY,k); loadProd(); } msg($("mMsg"),"Registrado com sucesso.",true); regCache=null; setTimeout(closeReg,900); }
+      if(j && j.ok){ if(!key()){ lsSet(LS_KEY,k); loadProd(); } msg($("mMsg"),"Registrado com sucesso.",true); regCache=null; okReg(); }
       else { $("mSave").disabled=false; msg($("mMsg"),"Não foi possível registrar: "+((j&&j.erro)||"erro desconhecido"),false); }
     }).catch(function(){ $("mSave").disabled=false; msg($("mMsg"),"Falha de conexão com a planilha. Tente de novo.",false); });
   });
 
   // ---------- banco (leitura) ----------
-  var COLS=[["sku","SKU",""],["motivo","Motivo","mot"],["custo","Custo (R$)","brl"],["markup","Markup (%)","pct"],["ads","ADS (%)","pct"],
+  var COLS=[["sku","SKU",""],["motivo","Motivo","mot"],["responsavel","Responsável",""],["custo","Custo (R$)","brl"],["markup","Markup (%)","pct"],["ads","ADS (%)","pct"],
     ["afiliado","Afiliado (%)","pct"],["nf","Nota fiscal (%)","pct"],["cupom","Cupom (R$)","brl"],["cupomPct","Cupom (%)","pct"],["produto","Produto",""],["codFabrica","Cód. fábrica",""],
     ["marketplace","Marketplace",""],["precoPromo","Preço promocional (R$)","brl"],["precoCheio","Preço cheio (R$)","brl"],["lucro","Lucro (R$)","brl"],["dataHora","Data/hora",""]];
   var regCache=null;
@@ -3783,7 +4420,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     return (regCache||[]).filter(function(r){
       if(m && r.marketplace!==m) return false;
       if(!t) return true;
-      return [r.sku,r.produto,r.codFabrica,r.motivo].join(" ").toLowerCase().indexOf(t)>-1;
+      return [r.sku,r.produto,r.codFabrica,r.motivo,r.responsavel].join(" ").toLowerCase().indexOf(t)>-1;
     });
   }
   function drawReg(){
@@ -3809,13 +4446,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function loadReg(force){
     var u=url(); $("cfgUrl").value=u;
     if(!u){ $("cfgBox").open=true; regCache=[]; drawReg(); msg($("bancoMsg"),"A planilha ainda não foi configurada. Cole a URL do App da Web abaixo.",false); return; }
-    var locked=!key();
+    var locked=!bancoKey;
     $("lockBox").classList.toggle("on",locked); $("bancoTools").style.display=locked?"none":"";
     if(locked){ regCache=null; $("tReg").innerHTML=""; $("regInfo").textContent=""; $("bancoMsg").className="msg"; return; }
     if(regCache && !force){ drawReg(); return; }
     $("regInfo").textContent="Carregando..."; $("bancoMsg").className="msg";
-    api("registros").then(function(j){
-      if(j && j.auth===false){ lsDel(LS_KEY); loadReg(true); msg($("bancoMsg"),"Senha incorreta ou alterada. Digite novamente.",false); return; }
+    api("registros",{},bancoKey).then(function(j){
+      if(j && j.auth===false){ bancoKey=""; loadReg(true); msg($("bancoMsg"),"Senha do banco incorreta. Digite novamente.",false); return; }
       if(!j||!j.ok) throw new Error((j&&j.erro)||"resposta inválida");
       regCache=(j.rows||[]).slice().reverse(); fillMk(); drawReg();
     }).catch(function(e){ regCache=null; $("tReg").innerHTML=""; $("regInfo").textContent=""; msg($("bancoMsg"),"Não foi possível ler a planilha ("+e.message+"). Confira a URL e se a implantação está como 'Qualquer pessoa'.",false); });
@@ -3825,14 +4462,14 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     $("lockBtn").disabled=true;
     api("registros",{},pw).then(function(j){
       $("lockBtn").disabled=false;
-      if(j && j.auth===false){ msg($("bancoMsg"),"Senha incorreta.",false); return; }
+      if(j && j.auth===false){ msg($("bancoMsg"),"Senha do banco incorreta.",false); return; }
       if(!j||!j.ok) throw new Error((j&&j.erro)||"resposta inválida");
-      lsSet(LS_KEY,pw); $("lockPw").value=""; regCache=(j.rows||[]).slice().reverse(); loadReg(); fillMk(); drawReg(); loadProd();
+      bancoKey=pw; $("lockPw").value=""; $("bancoMsg").className="msg"; regCache=(j.rows||[]).slice().reverse(); loadReg(); fillMk(); drawReg();
     }).catch(function(e){ $("lockBtn").disabled=false; msg($("bancoMsg"),"Não foi possível conectar à planilha ("+e.message+").",false); });
   }
   $("lockBtn").addEventListener("click",tryLogin);
   $("lockPw").addEventListener("keydown",function(e){ if(e.key==="Enter") tryLogin(); });
-  $("logoutBtn").addEventListener("click",function(){ lsDel(LS_KEY); regCache=null; loadReg(true); });
+  $("logoutBtn").addEventListener("click",function(){ lsDel(LS_KEY); bancoKey=""; regCache=null; try{sessionStorage.removeItem(SS_USR);}catch(e){} show("shopee"); abrirGate(); });
   $("fTxt").addEventListener("input",drawReg);
   $("fMk").addEventListener("change",drawReg);
   $("btnLoad").addEventListener("click",function(){loadReg(true);});
@@ -3852,7 +4489,45 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   });
 
   var start=lsGet(LS_TAB)||"shopee"; if(ids.indexOf(start)<0 && start!=="banco") start="shopee";
+  // ---------- entrada: usuário + senha da equipe ----------
+  function usuarioAtual(){ try{ return sessionStorage.getItem(SS_USR)||""; }catch(e){ return gUser||""; } }
+  var gUser="";
+  function drawGate(){
+    var u=usuarioAtual()||lsGet(LS_USR)||"";
+    $("gUsr").innerHTML=USUARIOS.map(function(x){return '<button type="button" role="radio" data-u="'+esc(x)+'">'+esc(x)+'</button>';}).join("");
+    $("gUsr").querySelectorAll("button").forEach(function(b){ b.addEventListener("click",function(){ gSel(b.dataset.u); }); });
+    gSel(USUARIOS.indexOf(u)>-1?u:"");
+    $("gPwBox").style.display = key() ? "none" : ""; $("gPw").value=""; $("gMsg").className="msg";
+  }
+  var gPick="";
+  function gSel(u){ gPick=u; $("gUsr").querySelectorAll("button").forEach(function(b){ var on=b.dataset.u===u; b.classList.toggle("on",on); b.setAttribute("aria-checked",on); }); }
+  function abrirGate(){ drawGate(); document.body.classList.add("locked"); $("gate").classList.add("on"); setTimeout(function(){ (key()?$("gGo"):$("gPw")).focus(); },30); }
+  function entrar(u){
+    gUser=u; try{ sessionStorage.setItem(SS_USR,u); }catch(e){} lsSet(LS_USR,u);
+    $("uName").textContent=u; $("gate").classList.remove("on"); document.body.classList.remove("locked");
+  }
+  $("gGo").addEventListener("click",function(){
+    if(!gPick){ msg($("gMsg"),"Escolha o usuário.",false); return; }
+    if(key()){ entrar(gPick); return; }
+    var pw=$("gPw").value; if(!pw){ msg($("gMsg"),"Digite a senha da equipe.",false); $("gPw").focus(); return; }
+    $("gGo").disabled=true; msg($("gMsg"),"Conferindo...",true);
+    api("produtos",{},pw).then(function(j){
+      $("gGo").disabled=false;
+      if(j && j.auth===false){ msg($("gMsg"),"Senha incorreta.",false); $("gPw").select(); return; }
+      if(!j||!j.ok) throw new Error((j&&j.erro)||"resposta inválida");
+      lsSet(LS_KEY,pw); if(j.rows&&j.rows.length){ produtos=j.rows; lsSet(LS_PROD,JSON.stringify(produtos)); drawProd(); }
+      entrar(gPick);
+    }).catch(function(e){ $("gGo").disabled=false; msg($("gMsg"),"Não foi possível conferir a senha ("+e.message+"). Verifique a internet.",false); });
+  });
+  $("gPw").addEventListener("keydown",function(e){ if(e.key==="Enter") $("gGo").click(); });
+  $("ubtn").addEventListener("click",function(){ try{sessionStorage.removeItem(SS_USR);}catch(e){} abrirGate(); });
+  if(key() && usuarioAtual()){ $("uName").textContent=usuarioAtual(); } else abrirGate();
+
+  // restaura o produto escolhido da última vez (sem mexer no custo da tela)
+  (function(){ var s=lsGet(LS_SEL); if(!s) return; var p=produtos.filter(function(x){return x.sku===s;})[0]; if(!p){ lsDel(LS_SEL); return; }
+    sel=p; $("prodIn").value=label(p); $("prodHint").innerHTML="Custo carregado: <b>"+brl(p.custo)+"</b>"; })();
   show(start); loadProd();
+  ids.forEach(function(k){ fr(k).addEventListener("load",function(){ if(k===cur) checkProd(); }); });
 })();
 </script>
 </body>
