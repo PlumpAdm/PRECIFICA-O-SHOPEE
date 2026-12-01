@@ -133,6 +133,12 @@ tbody tr:last-child td{border-bottom:0}
 .ask{max-width:460px}
 .ask p{margin:10px 0 0;font-size:14px;line-height:1.45}
 .users button.add{border-style:dashed;color:var(--muted)}
+.gate .modal{max-width:440px}
+.gate .f:first-of-type{margin-top:16px}
+.userbar{display:flex;gap:8px;align-items:center}
+.ubtn{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.ubtn b{font-weight:800}
+body.locked .top,body.locked iframe,body.locked #banco{filter:blur(6px);pointer-events:none;user-select:none}
 @media (min-width:1700px){.head2{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}}
 </style>
 </head>
@@ -144,7 +150,7 @@ tbody tr:last-child td{border-bottom:0}
       <h1>Precificação Marketplaces</h1>
       <p class="sub">Shopee, Mercado Livre, TikTok Shop, Temu e Shein com as taxas de cada plataforma calculadas automaticamente.</p>
     </div>
-    <button type="button" class="dbbtn" data-t="banco" aria-pressed="false">&#9638; Banco de dados</button>
+    <div class="userbar"><button type="button" class="ubtn" id="ubtn" title="Trocar usuário">&#128100; <b id="uName">—</b></button><button type="button" class="dbbtn" data-t="banco" aria-pressed="false">&#9638; Banco de dados</button></div>
   </div>
 
   <div class="head2">
@@ -3905,9 +3911,9 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     <h2>Banco de dados de simulações</h2>
     <div class="note">Somente leitura. Cada registro vem do botão "Registrar simulação" e fica salvo na Planilha Google.</div>
     <div class="lock" id="lockBox">
-      <p>Digite a senha da equipe para ver o banco de dados. Ela fica salva neste navegador.</p>
+      <p>O banco de dados tem senha própria. Ela é pedida toda vez que você abre o banco.</p>
       <div class="r">
-        <div class="inp"><input id="lockPw" type="password" autocomplete="current-password" placeholder="Senha da equipe"></div>
+        <div class="inp"><input id="lockPw" type="password" autocomplete="current-password" placeholder="Senha do banco de dados"></div>
         <button type="button" class="primary" id="lockBtn">Entrar</button>
       </div>
     </div>
@@ -3928,7 +3934,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
         <button type="button" id="cfgSave">Salvar</button>
       </div>
       <p style="margin-top:12px">Senha da equipe salva neste navegador.</p>
-      <div class="r"><button type="button" id="logoutBtn">Esquecer senha neste navegador</button></div>
+      <div class="r"><button type="button" id="logoutBtn">Sair e esquecer a senha da equipe neste navegador</button></div>
     </details>
   </div>
 </section>
@@ -3964,6 +3970,17 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   </div>
 </div>
 
+<div class="ov gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="modal">
+    <h2 id="gTitle">Entrar na calculadora</h2>
+    <div class="note">Escolha quem está usando. Os registros saem no seu nome.</div>
+    <div class="f"><span class="l" id="gUsrLbl">Usuário</span><div class="chips" id="gUsr" role="radiogroup" aria-labelledby="gUsrLbl"></div></div>
+    <div class="f" id="gPwBox"><label class="l" for="gPw">Senha da equipe</label><div class="inp"><input id="gPw" type="password" autocomplete="current-password"></div><div class="hint">Pedida só na primeira vez neste navegador.</div></div>
+    <div class="msg" id="gMsg"></div>
+    <div class="acts"><button type="button" class="primary" id="gGo">Entrar</button></div>
+  </div>
+</div>
+
 <div class="ov" id="askOv" role="dialog" aria-modal="true" aria-labelledby="askTitle">
   <div class="modal ask">
     <h2 id="askTitle">Simulação não registrada</h2>
@@ -3984,7 +4001,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   var KEYS=["custo","margem","emb","vend","ads","afil","cupomTipo","cupomVal","nf","desc","arred"];
   var ids=["shopee","ml","tiktok","temu","shein"];
   var NOMES={shopee:"Shopee",ml:"Mercado Livre",tiktok:"TikTok Shop",temu:"Temu",shein:"Shein"};
-  var LS_SEL="mkPricing.sel", LS_TAB="mkPricing.tab", LS_URL="mkPricing.sheetUrl", LS_PROD="mkPricing.produtos", LS_KEY="mkPricing.key";
+  var SS_USR="mkPricing.sessUser", bancoKey="", LS_SEL="mkPricing.sel", LS_TAB="mkPricing.tab", LS_URL="mkPricing.sheetUrl", LS_PROD="mkPricing.produtos", LS_KEY="mkPricing.key";
   var $=function(id){return document.getElementById(id);};
   function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -4007,6 +4024,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   var cur="shopee";
 
   function show(k){
+    if(k!=="banco"){ bancoKey=""; regCache=null; }
     cur=k;
     ids.forEach(function(x){fr(x).classList.toggle("on",x===k);});
     $("banco").classList.toggle("on",k==="banco");
@@ -4120,7 +4138,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
   // ---------- controle de registro pendente ----------
   var TESTE=true;
-  var USUARIOS=["Kaique","André","Econ","Gabriel","Stephanie"];
+  var USUARIOS=["Kaique","André","Gabriel","Sthefany","ECOM"];
   var LS_USR="mkPricing.usuario";
   var touched=false, registrados={}, depois=null;
   function sig(){ var s=takeSnap(); if(!s) return ""; return [sel?sel.sku:"", s.marketplace, s.custo, s.markup, s.ads, s.afiliado, s.nf, s.cupomTipo, s.cupomVal, s.precoPromo, s.precoCheio].join("|"); }
@@ -4167,7 +4185,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   document.querySelectorAll(".chips button[data-m]").forEach(function(b){b.addEventListener("click",function(){setMot(b.dataset.m);});});
   var usrSel="";
   function drawUsr(){
-    var lista=USUARIOS.slice(); var salvo=lsGet(LS_USR); if(salvo && lista.indexOf(salvo)<0) lista.push(salvo);
+    var lista=USUARIOS.slice();
     $("usrChips").innerHTML=lista.map(function(u){return '<button type="button" role="radio" data-u="'+esc(u)+'">'+esc(u)+'</button>';}).join("");
     $("usrChips").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){setUsr(b.dataset.u);});});
   }
@@ -4189,7 +4207,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       ["Preço promocional",brl(snap.precoPromo)],["Preço cheio",brl(snap.precoCheio)],["Lucro",brl(snap.lucro)]]
       .map(function(x){return '<div><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>';}).join("");
     $("mSku").value = sel ? sel.sku : ""; $("mProd").value = sel ? sel.produto : ""; $("mCod").value = sel ? (sel.cod||"") : "";
-    $("mMot").value=""; setMot(""); drawUsr(); $("usrNovo").value=""; setUsr(lsGet(LS_USR)||""); $("mPwBox").style.display = (key()||TESTE) ? "none" : ""; $("mPw").value=""; $("mMsg").className="msg";
+    $("mMot").value=""; setMot(""); drawUsr(); $("usrNovo").value=""; setUsr(usuarioAtual()||""); $("mPwBox").style.display = (key()||TESTE) ? "none" : ""; $("mPw").value=""; $("mMsg").className="msg";
     $("mSave").disabled=false;
     $("ov").classList.add("on"); setTimeout(function(){ if(!$("mSku").value) $("mSku").focus(); },30);
   }
@@ -4263,13 +4281,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function loadReg(force){
     var u=url(); $("cfgUrl").value=u;
     if(!u){ $("cfgBox").open=true; regCache=[]; drawReg(); msg($("bancoMsg"),"A planilha ainda não foi configurada. Cole a URL do App da Web abaixo.",false); return; }
-    var locked=!key();
+    var locked=!bancoKey;
     $("lockBox").classList.toggle("on",locked); $("bancoTools").style.display=locked?"none":"";
     if(locked){ regCache=null; $("tReg").innerHTML=""; $("regInfo").textContent=""; $("bancoMsg").className="msg"; return; }
     if(regCache && !force){ drawReg(); return; }
     $("regInfo").textContent="Carregando..."; $("bancoMsg").className="msg";
-    api("registros").then(function(j){
-      if(j && j.auth===false){ lsDel(LS_KEY); loadReg(true); msg($("bancoMsg"),"Senha incorreta ou alterada. Digite novamente.",false); return; }
+    api("registros",{},bancoKey).then(function(j){
+      if(j && j.auth===false){ bancoKey=""; loadReg(true); msg($("bancoMsg"),"Senha do banco incorreta. Digite novamente.",false); return; }
       if(!j||!j.ok) throw new Error((j&&j.erro)||"resposta inválida");
       regCache=(j.rows||[]).slice().reverse(); fillMk(); drawReg();
     }).catch(function(e){ regCache=null; $("tReg").innerHTML=""; $("regInfo").textContent=""; msg($("bancoMsg"),"Não foi possível ler a planilha ("+e.message+"). Confira a URL e se a implantação está como 'Qualquer pessoa'.",false); });
@@ -4279,14 +4297,14 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     $("lockBtn").disabled=true;
     api("registros",{},pw).then(function(j){
       $("lockBtn").disabled=false;
-      if(j && j.auth===false){ msg($("bancoMsg"),"Senha incorreta.",false); return; }
+      if(j && j.auth===false){ msg($("bancoMsg"),"Senha do banco incorreta.",false); return; }
       if(!j||!j.ok) throw new Error((j&&j.erro)||"resposta inválida");
-      lsSet(LS_KEY,pw); $("lockPw").value=""; regCache=(j.rows||[]).slice().reverse(); loadReg(); fillMk(); drawReg(); loadProd();
+      bancoKey=pw; $("lockPw").value=""; $("bancoMsg").className="msg"; regCache=(j.rows||[]).slice().reverse(); loadReg(); fillMk(); drawReg();
     }).catch(function(e){ $("lockBtn").disabled=false; msg($("bancoMsg"),"Não foi possível conectar à planilha ("+e.message+").",false); });
   }
   $("lockBtn").addEventListener("click",tryLogin);
   $("lockPw").addEventListener("keydown",function(e){ if(e.key==="Enter") tryLogin(); });
-  $("logoutBtn").addEventListener("click",function(){ lsDel(LS_KEY); regCache=null; loadReg(true); });
+  $("logoutBtn").addEventListener("click",function(){ lsDel(LS_KEY); bancoKey=""; regCache=null; try{sessionStorage.removeItem(SS_USR);}catch(e){} show("shopee"); abrirGate(); });
   $("fTxt").addEventListener("input",drawReg);
   $("fMk").addEventListener("change",drawReg);
   $("btnLoad").addEventListener("click",function(){loadReg(true);});
@@ -4306,6 +4324,40 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   });
 
   var start=lsGet(LS_TAB)||"shopee"; if(ids.indexOf(start)<0 && start!=="banco") start="shopee";
+  // ---------- entrada: usuário + senha da equipe ----------
+  function usuarioAtual(){ try{ return sessionStorage.getItem(SS_USR)||""; }catch(e){ return gUser||""; } }
+  var gUser="";
+  function drawGate(){
+    var u=usuarioAtual()||lsGet(LS_USR)||"";
+    $("gUsr").innerHTML=USUARIOS.map(function(x){return '<button type="button" role="radio" data-u="'+esc(x)+'">'+esc(x)+'</button>';}).join("");
+    $("gUsr").querySelectorAll("button").forEach(function(b){ b.addEventListener("click",function(){ gSel(b.dataset.u); }); });
+    gSel(USUARIOS.indexOf(u)>-1?u:"");
+    $("gPwBox").style.display = key() ? "none" : ""; $("gPw").value=""; $("gMsg").className="msg";
+  }
+  var gPick="";
+  function gSel(u){ gPick=u; $("gUsr").querySelectorAll("button").forEach(function(b){ var on=b.dataset.u===u; b.classList.toggle("on",on); b.setAttribute("aria-checked",on); }); }
+  function abrirGate(){ drawGate(); document.body.classList.add("locked"); $("gate").classList.add("on"); setTimeout(function(){ (key()?$("gGo"):$("gPw")).focus(); },30); }
+  function entrar(u){
+    gUser=u; try{ sessionStorage.setItem(SS_USR,u); }catch(e){} lsSet(LS_USR,u);
+    $("uName").textContent=u; $("gate").classList.remove("on"); document.body.classList.remove("locked");
+  }
+  $("gGo").addEventListener("click",function(){
+    if(!gPick){ msg($("gMsg"),"Escolha o usuário.",false); return; }
+    if(key()){ entrar(gPick); return; }
+    var pw=$("gPw").value; if(!pw){ msg($("gMsg"),"Digite a senha da equipe.",false); $("gPw").focus(); return; }
+    $("gGo").disabled=true; msg($("gMsg"),"Conferindo...",true);
+    api("produtos",{},pw).then(function(j){
+      $("gGo").disabled=false;
+      if(j && j.auth===false){ msg($("gMsg"),"Senha incorreta.",false); $("gPw").select(); return; }
+      if(!j||!j.ok) throw new Error((j&&j.erro)||"resposta inválida");
+      lsSet(LS_KEY,pw); if(j.rows&&j.rows.length){ produtos=j.rows; lsSet(LS_PROD,JSON.stringify(produtos)); drawProd(); }
+      entrar(gPick);
+    }).catch(function(e){ $("gGo").disabled=false; msg($("gMsg"),"Não foi possível conferir a senha ("+e.message+"). Verifique a internet.",false); });
+  });
+  $("gPw").addEventListener("keydown",function(e){ if(e.key==="Enter") $("gGo").click(); });
+  $("ubtn").addEventListener("click",function(){ try{sessionStorage.removeItem(SS_USR);}catch(e){} abrirGate(); });
+  if(key() && usuarioAtual()){ $("uName").textContent=usuarioAtual(); } else abrirGate();
+
   // restaura o produto escolhido da última vez (sem mexer no custo da tela)
   (function(){ var s=lsGet(LS_SEL); if(!s) return; var p=produtos.filter(function(x){return x.sku===s;})[0]; if(!p){ lsDel(LS_SEL); return; }
     sel=p; $("prodIn").value=label(p); $("prodHint").innerHTML="Custo carregado: <b>"+brl(p.custo)+"</b>"; })();
