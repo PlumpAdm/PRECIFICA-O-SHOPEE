@@ -140,6 +140,18 @@ tbody tr:last-child td{border-bottom:0}
 .ubtn{display:inline-flex;align-items:center;gap:6px;font-size:13px}
 .ubtn b{font-weight:800}
 body.locked .top,body.locked iframe,body.locked #banco{filter:blur(6px);pointer-events:none;user-select:none}
+.tabrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.tabrow #btnReg{flex:0 0 auto;white-space:nowrap}
+.row2 .regst{margin-left:auto}
+#syncRow{flex-wrap:nowrap}
+@media (min-width:1400px){
+  .tabrow{flex-wrap:nowrap}
+  .hr .tabrow .tabs{flex:1 1 auto;width:auto;min-width:0}
+  .hr .tabs button{padding:0 6px}
+  .tabrow #btnReg{height:42px;padding:0 16px}
+  .head2 .hint{min-height:0}
+}
+@media (max-width:640px){#syncRow{flex-wrap:wrap}.tabrow #btnReg{width:100%}}
 @media (min-width:1700px){.head2{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}}
 </style>
 </head>
@@ -162,14 +174,14 @@ body.locked .top,body.locked iframe,body.locked #banco{filter:blur(6px);pointer-
         <div class="inp"><input id="prodIn" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="prodMenu" placeholder="Digite SKU, nome ou cód. fábrica, ou clique na seta" autocomplete="off"><button type="button" class="cbtn" id="prodBtn" aria-label="Mostrar todos os produtos" tabindex="-1">&#9662;</button></div>
         <ul class="menu" id="prodMenu" role="listbox"></ul>
       </div>
-      <div class="hrow"><div class="hint" id="prodHint"></div><div class="regst" id="regSt" role="status"></div></div>
+      <div class="hint" id="prodHint"></div>
     </div>
-    <button type="button" class="primary" id="btnReg">Registrar simulação</button>
   </div>
   </div>
   <div class="hr">
   <span class="tlabel" aria-hidden="true">Marketplace</span>
 
+  <div class="tabrow">
   <div class="tabs" role="tablist" aria-label="Marketplace">
     <button role="tab" data-t="shopee" aria-selected="true">Shopee</button>
     <button role="tab" data-t="ml" aria-selected="false">Mercado Livre</button>
@@ -177,8 +189,11 @@ body.locked .top,body.locked iframe,body.locked #banco{filter:blur(6px);pointer-
     <button role="tab" data-t="temu" aria-selected="false">Temu</button>
     <button role="tab" data-t="shein" aria-selected="false">Shein</button>
   </div>
+  <button type="button" class="primary" id="btnReg">Registrar simulação</button>
+  </div>
   <div class="row2" id="syncRow">
     <label class="sync"><input type="checkbox" id="sync" checked> Usar os mesmos dados (custo, margem, embalagem, comissões, desconto) em todas as abas</label>
+    <div class="regst" id="regSt" role="status"></div>
   </div>
   </div>
   </div>
@@ -4237,7 +4252,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function label(p){ return (p.sku?p.sku+" — ":"")+p.produto+(p.cod?" - "+p.cod:""); }
   function drawProd(){
     if(!produtos.length) $("prodHint").textContent = "Nenhum produto na aba Produtos da planilha. Você ainda pode digitar o custo manualmente.";
-    else if(!sel) $("prodHint").textContent = produtos.length+" produtos disponíveis.";
+    else if(!sel) $("prodHint").textContent = "";
   }
   function loadProd(){
     var u=url(); drawProd(); if(!u||!key()) return;
@@ -4256,14 +4271,14 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     var target = cur==="banco" ? "shopee" : cur;
     setField(target,"custo",c);
     if(!$("sync").checked) ids.forEach(function(k){ if(k!==target) setField(k,"custo",c); });
-    $("prodHint").innerHTML = "Custo carregado: <b>"+brl(p.custo)+"</b>";
+    $("prodHint").innerHTML = "";
     touched=true; later();
   }
   function checkProd(){
     if(!sel) return; var d=doc(cur==="banco"?"shopee":cur); if(!d) return;
     var c=num(d.getElementById("custo").value);
     if(Math.abs(c-sel.custo)>0.004) $("prodHint").innerHTML = "Custo alterado manualmente: <b>"+brl(c)+"</b> (cadastro: "+brl(sel.custo)+")";
-    else $("prodHint").innerHTML = "Custo carregado: <b>"+brl(sel.custo)+"</b>";
+    else $("prodHint").innerHTML = "";
   }
   // lista suspensa de produtos
   var menuItems=[], act=-1;
@@ -4525,7 +4540,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
   // restaura o produto escolhido da última vez (sem mexer no custo da tela)
   (function(){ var s=lsGet(LS_SEL); if(!s) return; var p=produtos.filter(function(x){return x.sku===s;})[0]; if(!p){ lsDel(LS_SEL); return; }
-    sel=p; $("prodIn").value=label(p); $("prodHint").innerHTML="Custo carregado: <b>"+brl(p.custo)+"</b>"; })();
+    sel=p; $("prodIn").value=label(p); $("prodHint").innerHTML=""; })();
   show(start); loadProd();
   ids.forEach(function(k){ fr(k).addEventListener("load",function(){ if(k===cur) checkProd(); }); });
 })();
