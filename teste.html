@@ -384,6 +384,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .tables &gt; *,.hero &gt; *{min-width:0}
 @media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
@@ -399,7 +417,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .cmpx .verd{font-size:12px;padding:8px 10px}
   aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
   aside.panel .field{margin:0 0 4px}
-  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
   aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
   aside.panel .inp span{padding:0 6px;font-size:12px}
   aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
@@ -468,7 +486,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -498,6 +516,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
         &lt;section class=&quot;panel&quot;&gt;
           &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
         &lt;section class=&quot;panel prat&quot;&gt;
@@ -857,6 +876,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
@@ -1118,6 +1138,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .tables &gt; *,.hero &gt; *{min-width:0}
 @media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
@@ -1133,7 +1171,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .cmpx .verd{font-size:12px;padding:8px 10px}
   aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
   aside.panel .field{margin:0 0 4px}
-  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
   aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
   aside.panel .inp span{padding:0 6px;font-size:12px}
   aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
@@ -1207,7 +1245,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -1242,6 +1280,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
         &lt;section class=&quot;panel&quot;&gt;
           &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
         &lt;section class=&quot;panel prat&quot;&gt;
@@ -1609,6 +1648,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     [&quot;classico&quot;,&quot;premium&quot;].forEach(function(t){
@@ -1885,6 +1925,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .tables &gt; *,.hero &gt; *{min-width:0}
 @media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
@@ -1900,7 +1958,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .cmpx .verd{font-size:12px;padding:8px 10px}
   aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
   aside.panel .field{margin:0 0 4px}
-  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
   aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
   aside.panel .inp span{padding:0 6px;font-size:12px}
   aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
@@ -1969,7 +2027,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -1999,6 +2057,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
         &lt;section class=&quot;panel&quot;&gt;
           &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
         &lt;section class=&quot;panel prat&quot;&gt;
@@ -2369,6 +2428,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
@@ -2630,6 +2690,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .tables &gt; *,.hero &gt; *{min-width:0}
 @media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
@@ -2645,7 +2723,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .cmpx .verd{font-size:12px;padding:8px 10px}
   aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
   aside.panel .field{margin:0 0 4px}
-  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
   aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
   aside.panel .inp span{padding:0 6px;font-size:12px}
   aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
@@ -2714,7 +2792,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -2744,6 +2822,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
         &lt;section class=&quot;panel&quot;&gt;
           &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
         &lt;section class=&quot;panel prat&quot;&gt;
@@ -3109,6 +3188,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
@@ -3369,6 +3449,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+/* tabelas padronizadas: sem rolagem lateral */
+.tables .scroll{overflow-x:visible}
+.tables table{table-layout:fixed;width:100%}
+.tables th,.tables td{white-space:normal;overflow-wrap:anywhere}
+.tables td.n,.tables th.n{overflow-wrap:normal}
+#tPromo th:nth-child(2),#tSim th:nth-child(2){width:20%}
+#tPromo th:nth-child(3),#tSim th:nth-child(3){width:30%}
+.cmpx th:nth-child(1){width:28%}
+.cmpx th:nth-child(2),.cmpx th:nth-child(3),.cmpx th:nth-child(4){width:24%}
+.tables .sub{min-height:32px}
+@media (min-width:881px) and (max-width:1099px){.tables{grid-template-columns:1fr}}
+.pin .lbl{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{height:44px}
+.pin .inp input,.pin.ro output{padding-top:0;padding-bottom:0;line-height:42px}
+.pin.ro .inp{flex:1;max-width:220px;border-color:var(--line);box-shadow:none;background:var(--plum-soft)}
+.pin.ro output{flex:1;padding:10px 12px;font-size:16px;font-weight:800;color:var(--plum)}
+.pin label,.pin .lbl{min-width:118px}
+.cmpx .verd{min-height:44px;margin:2px 0 10px}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .tables &gt; *,.hero &gt; *{min-width:0}
 @media (max-width:560px){.wrap{padding-left:12px;padding-right:12px}.tables .panel,.cmpx{padding:14px 12px}.tables th,.tables td{padding:7px 4px}.cmpx .verd{font-size:12.5px}.cmpx table thead tr,.cmpx table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmpx table th:first-child{display:none}.cmpx table td:first-child{grid-column:1/-1;border-bottom:0;padding:8px 4px 0;font-weight:700;font-size:12px;color:var(--muted)}.cmpx table th,.cmpx table td{white-space:normal}.cmpx table td.n:nth-child(4){text-align:right}.cmpx .eq{grid-template-columns:1fr}}
@@ -3384,7 +3482,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .cmpx .verd{font-size:12px;padding:8px 10px}
   aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
   aside.panel .field{margin:0 0 4px}
-  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .field label{font-size:10.5px;letter-spacing:-.01em;margin-bottom:3px}
   aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
   aside.panel .inp span{padding:0 6px;font-size:12px}
   aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
@@ -3453,7 +3551,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;option value=&quot;99&quot;&gt;Terminar em ,99&lt;/option&gt;
           &lt;option value=&quot;98&quot;&gt;Terminar em ,98&lt;/option&gt;
         &lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Limpar para o exemplo&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;row-actions&quot;&gt;&lt;button id=&quot;reset-inputs&quot; type=&quot;button&quot;&gt;Restaurar exemplo&lt;/button&gt;&lt;/div&gt;
     &lt;/aside&gt;
 
     &lt;!-- RESULTADOS --&gt;
@@ -3483,6 +3581,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
         &lt;section class=&quot;panel&quot;&gt;
           &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;pin ro&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;Preço sugerido&lt;/span&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;output id=&quot;sugOut&quot;&gt;—&lt;/output&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
         &lt;section class=&quot;panel prat&quot;&gt;
@@ -3850,6 +3949,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
     $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    var so=document.getElementById(&quot;sugOut&quot;); if(so) so.textContent = promoBd ? brl(promoP).replace(/R\$\s?/,&quot;&quot;) : &quot;—&quot;;
     cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
