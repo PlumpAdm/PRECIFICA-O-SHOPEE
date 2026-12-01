@@ -632,32 +632,36 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
     var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
   }
-  function cmpRender(pr, sg, p){
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
     if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
     var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
     var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
     var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
-    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
-    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
     else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
     else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
-      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
       [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
-    ];
+    ]);
     var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
     rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      var folga=pr.P-eq;
+      eq=anunDe(eq); var folga=aPr-eq;
       h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
          &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
@@ -818,13 +822,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
-    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -1357,32 +1361,36 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
     var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
   }
-  function cmpRender(pr, sg, p){
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
     if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
     var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
     var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
     var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
-    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
-    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
     else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
     else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
-      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
       [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
-    ];
+    ]);
     var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
     rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      var folga=pr.P-eq;
+      eq=anunDe(eq); var folga=aPr-eq;
       h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
          &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
@@ -1545,13 +1553,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
-    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     [&quot;classico&quot;,&quot;premium&quot;].forEach(function(t){
       var pp = Object.assign({}, p, {tipo:t}), mp = minPrice(pp);
@@ -2093,32 +2101,36 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
     var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
   }
-  function cmpRender(pr, sg, p){
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
     if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
     var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
     var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
     var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
-    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
-    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
     else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
     else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
-      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
       [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
-    ];
+    ]);
     var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
     rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      var folga=pr.P-eq;
+      eq=anunDe(eq); var folga=aPr-eq;
       h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
          &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
@@ -2280,13 +2292,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
-    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -2806,32 +2818,36 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
     var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
   }
-  function cmpRender(pr, sg, p){
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
     if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
     var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
     var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
     var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
-    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
-    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
     else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
     else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
-      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
       [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
-    ];
+    ]);
     var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
     rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      var folga=pr.P-eq;
+      eq=anunDe(eq); var folga=aPr-eq;
       h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
          &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
@@ -2995,13 +3011,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
-    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -3521,32 +3537,36 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
     var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
   }
-  function cmpRender(pr, sg, p){
+  function cupomCfg(){ var t=inputs.cupomTipo===&quot;pct&quot;?&quot;pct&quot;:&quot;rs&quot;, c=num(inputs.cupomVal)||0; if(c&lt;0)c=0; if(t===&quot;pct&quot;&amp;&amp;c&gt;=100)c=0; return {t:t,c:c}; }
+  function pagoDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? r2(x*(1-k.c/100)) : r2(x-k.c); }
+  function anunDe(x){ var k=cupomCfg(); return k.t===&quot;pct&quot; ? Math.ceil(x/(1-k.c/100)*100-1e-6)/100 : r2(x+k.c); }
+  function cmpRender(pr, sg, p, aPr, aSg){
     var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
     if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
     if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
     var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
     var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
     var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
-    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
-    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    var temCupom=cupomCfg().c&gt;0;
+    var dP=aPr-aSg, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(aSg)+&#x27;.&#x27;];
     else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
     else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
-      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
       [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
-    ];
+    ]);
     var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
     rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
     h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
     var eq=equilibrio(p, pr.P);
     if(eq!==null){
-      var folga=pr.P-eq;
+      eq=anunDe(eq); var folga=aPr-eq;
       h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
          &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
     }
@@ -3711,13 +3731,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     // simulação
     var sp = num(inputs.simP);
     if(sp&gt;0){
-      var sb = breakdown(sp, p);
+      var sb = breakdown(pagoDe(sp), p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
       $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
-    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b)+(cupomCfg().c&gt;0?&quot; · valores após o cupom (cliente paga &quot;+brl(sb.P)+&quot;)&quot;:&quot;&quot;) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p, sp, promoP);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
