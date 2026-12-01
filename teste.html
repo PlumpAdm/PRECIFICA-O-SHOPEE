@@ -3873,7 +3873,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   var KEYS=["custo","margem","emb","vend","ads","afil","cupomTipo","cupomVal","nf","desc","arred"];
   var ids=["shopee","ml","tiktok","temu","shein"];
   var NOMES={shopee:"Shopee",ml:"Mercado Livre",tiktok:"TikTok Shop",temu:"Temu",shein:"Shein"};
-  var LS_TAB="mkPricing.tab", LS_URL="mkPricing.sheetUrl", LS_PROD="mkPricing.produtos", LS_KEY="mkPricing.key";
+  var LS_SEL="mkPricing.sel", LS_TAB="mkPricing.tab", LS_URL="mkPricing.sheetUrl", LS_PROD="mkPricing.produtos", LS_KEY="mkPricing.key";
   var $=function(id){return document.getElementById(id);};
   function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -3903,7 +3903,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     $("btnReg").disabled = k==="banco";
     document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===k);}); document.querySelector(".dbbtn").setAttribute("aria-pressed", k==="banco");
     lsSet(LS_TAB,k);
-    if(k==="banco") loadReg(); else setTimeout(function(){fit(k);},30);
+    if(k==="banco") loadReg(); else setTimeout(function(){fit(k); checkProd();},30);
   }
   document.querySelectorAll(".tabs button, .dbbtn").forEach(function(b){b.addEventListener("click",function(){ if(b.dataset.t===cur) return; guard(function(){ show(b.dataset.t); if(b.dataset.t!=="banco" && sel) touched=true; later(); }); });});
 
@@ -3948,16 +3948,16 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   function loadProd(){
     var u=url(); drawProd(); if(!u||!key()) return;
     api("produtos").then(function(j){
-      if(j&&j.ok&&j.rows&&j.rows.length){ produtos=j.rows; lsSet(LS_PROD,JSON.stringify(produtos)); }
+      if(j&&j.ok&&j.rows&&j.rows.length){ produtos=j.rows; lsSet(LS_PROD,JSON.stringify(produtos)); if(sel){ var ns=produtos.filter(function(x){return x.sku===sel.sku;})[0]; if(ns){ sel=ns; $("prodIn").value=label(ns); } } }
       drawProd();
     }).catch(function(){ if(!produtos.length) $("prodHint").textContent="Não foi possível carregar os produtos da planilha."; });
   }
   function pick(){
-    var v=$("prodIn").value.trim(); if(!v){ sel=null; drawProd(); return; }
+    var v=$("prodIn").value.trim(); if(!v){ sel=null; lsDel(LS_SEL); drawProd(); return; }
     var p=produtos.filter(function(x){return label(x)===v;})[0] ||
           produtos.filter(function(x){var t=v.toLowerCase(); return (x.sku&&x.sku.toLowerCase()===t)||(x.cod&&x.cod.toLowerCase()===t);})[0];
-    if(!p){ sel=null; $("prodHint").textContent="Escolha um produto da lista."; return; }
-    sel=p; $("prodIn").value=label(p);
+    if(!p){ sel=null; lsDel(LS_SEL); $("prodHint").textContent="Escolha um produto da lista."; return; }
+    sel=p; lsSet(LS_SEL,p.sku); $("prodIn").value=label(p);
     var c=p.custo.toFixed(2).replace(".",",");
     var target = cur==="banco" ? "shopee" : cur;
     setField(target,"custo",c);
@@ -3985,7 +3985,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     $("prodMenu").classList.add("on"); $("prodIn").setAttribute("aria-expanded","true");
   }
   function closeMenu(){ $("prodMenu").classList.remove("on"); $("prodIn").setAttribute("aria-expanded","false"); }
-  function choose(p){ closeMenu(); if(sel && p!==sel && pendente()){ $("prodIn").value=label(sel); $("prodIn").blur(); guard(function(){ $("prodIn").value=label(p); pick(); }); return; } $("prodIn").value=label(p); pick(); $("prodIn").blur(); }
+  function choose(p){ closeMenu(); if(sel && p.sku!==sel.sku && pendente()){ $("prodIn").value=label(sel); $("prodIn").blur(); guard(function(){ $("prodIn").value=label(p); pick(); }); return; } $("prodIn").value=label(p); pick(); $("prodIn").blur(); }
   function hi(i){
     var li=$("prodMenu").querySelectorAll("li[data-i]"); if(!li.length) return;
     act=(i+li.length)%li.length; li.forEach(function(x,j){x.classList.toggle("act",j===act);}); li[act].scrollIntoView({block:"nearest"});
@@ -4005,7 +4005,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     else if(e.key==="Escape"){ closeMenu(); if(sel) $("prodIn").value=label(sel); }
   });
   $("prodMenu").addEventListener("mousedown",function(e){ var li=e.target.closest("li[data-i]"); if(!li) return; e.preventDefault(); choose(menuItems[+li.dataset.i]); });
-  $("prodIn").addEventListener("blur",function(){ setTimeout(function(){ closeMenu(); if(sel && $("prodIn").value!==label(sel)){ var v=$("prodIn").value.trim(); if(!v) { sel=null; drawProd(); } else pick(); } },120); });
+  $("prodIn").addEventListener("blur",function(){ setTimeout(function(){ closeMenu(); if(sel && $("prodIn").value!==label(sel)){ var v=$("prodIn").value.trim(); if(!v) { sel=null; lsDel(LS_SEL); drawProd(); } else pick(); } },120); });
 
   // ---------- controle de registro pendente ----------
   var TESTE=true;
@@ -4195,7 +4195,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   });
 
   var start=lsGet(LS_TAB)||"shopee"; if(ids.indexOf(start)<0 && start!=="banco") start="shopee";
+  // restaura o produto escolhido da última vez (sem mexer no custo da tela)
+  (function(){ var s=lsGet(LS_SEL); if(!s) return; var p=produtos.filter(function(x){return x.sku===s;})[0]; if(!p){ lsDel(LS_SEL); return; }
+    sel=p; $("prodIn").value=label(p); $("prodHint").innerHTML="Custo carregado: <b>"+brl(p.custo)+"</b>"; })();
   show(start); loadProd();
+  ids.forEach(function(k){ fr(k).addEventListener("load",function(){ if(k===cur) checkProd(); }); });
 })();
 </script>
 </body>
