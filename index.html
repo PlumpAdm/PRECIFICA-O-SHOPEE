@@ -135,6 +135,8 @@ tbody tr:last-child td{border-bottom:0}
 .users button.add{border-style:dashed;color:var(--muted)}
 .gate.on,#askOv.on{align-items:center}
 .gate .modal{max-width:440px}
+.inp .eye{border:0;background:transparent;box-shadow:none;padding:0 10px;height:auto;font-size:16px;color:var(--muted);cursor:pointer;flex:0 0 auto}
+.inp .eye.on{color:var(--plum)}
 .gate .f:first-of-type{margin-top:16px}
 .userbar{display:flex;gap:8px;align-items:center}
 .ubtn{display:inline-flex;align-items:center;gap:6px;font-size:13px}
@@ -4093,7 +4095,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     <div class="lock" id="lockBox">
       <p>O banco de dados tem senha própria. Ela é pedida toda vez que você abre o banco.</p>
       <div class="r">
-        <div class="inp"><input id="lockPw" type="password" autocomplete="current-password" placeholder="Senha do banco de dados"></div>
+        <div class="inp"><input id="lockPw" type="password" autocomplete="off" data-lpignore="true" placeholder="Senha do banco de dados"><button type="button" class="eye" aria-label="Mostrar senha" title="Mostrar senha">&#128065;</button></div>
         <button type="button" class="primary" id="lockBtn">Entrar</button>
       </div>
     </div>
@@ -4144,7 +4146,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       </div>
       <div class="inp" id="motOutroBox" style="display:none;margin-top:8px"><input id="mMot" maxlength="200" placeholder="Descreva o motivo"></div>
     </div>
-    <div class="f" id="mPwBox" style="display:none"><label class="l" for="mPw">Senha da equipe</label><div class="inp"><input id="mPw" type="password" autocomplete="current-password"></div><div class="hint">Pedida só na primeira vez neste navegador.</div></div>
+    <div class="f" id="mPwBox" style="display:none"><label class="l" for="mPw">Senha da equipe</label><div class="inp"><input id="mPw" type="password" autocomplete="off" data-lpignore="true"><button type="button" class="eye" aria-label="Mostrar senha" title="Mostrar senha">&#128065;</button></div><div class="hint">Pedida só na primeira vez neste navegador.</div></div>
     <div class="msg" id="mMsg"></div>
     <div class="acts"><button type="button" id="mCancel">Cancelar</button><button type="button" class="primary" id="mSave">Registrar</button></div>
   </div>
@@ -4155,7 +4157,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     <h2 id="gTitle">Entrar na calculadora</h2>
     <div class="note">Escolha quem está usando. Os registros saem no seu nome.</div>
     <div class="f"><span class="l" id="gUsrLbl">Usuário</span><div class="chips" id="gUsr" role="radiogroup" aria-labelledby="gUsrLbl"></div></div>
-    <div class="f" id="gPwBox"><label class="l" for="gPw">Senha da equipe</label><div class="inp"><input id="gPw" type="password" autocomplete="current-password"></div><div class="hint">Pedida só na primeira vez neste navegador.</div></div>
+    <div class="f" id="gPwBox"><label class="l" for="gPw">Senha da equipe</label><div class="inp"><input id="gPw" type="password" autocomplete="off" data-lpignore="true" placeholder="Senha da equipe"><button type="button" class="eye" aria-label="Mostrar senha" title="Mostrar senha">&#128065;</button></div><div class="hint">Pedida só na primeira vez neste navegador.</div></div>
     <div class="msg" id="gMsg"></div>
     <div class="acts"><button type="button" class="primary" id="gGo">Entrar</button></div>
   </div>
@@ -4411,7 +4413,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     if(motSel==="Outro") mot="Outro: "+mot;
     function okReg(){ lsSet(LS_USR,usr); registrados[sig()]=1; refreshSt(); var a=depois; setTimeout(function(){ closeReg(); if(a) a(); later(); },900); }
     if(TESTE){ $("mSave").disabled=true; msg($("mMsg"),"Registrado (teste: não foi para a planilha). Responsável: "+usr+" · Motivo: "+mot,true); okReg(); return; }
-    var k=key() || $("mPw").value;
+    var k=key() || $("mPw").value.trim();
     if(!k){ msg($("mMsg"),"Digite a senha da equipe.",false); $("mPw").focus(); return; }
     var row={sku:sku, motivo:mot, responsavel:usr, custo:snap.custo, markup:snap.markup,
       ads:snap.ads, afiliado:snap.afiliado, nf:snap.nf,
@@ -4473,7 +4475,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     }).catch(function(e){ regCache=null; $("tReg").innerHTML=""; $("regInfo").textContent=""; msg($("bancoMsg"),"Não foi possível ler a planilha ("+e.message+"). Confira a URL e se a implantação está como 'Qualquer pessoa'.",false); });
   }
   function tryLogin(){
-    var pw=$("lockPw").value; if(!pw) return;
+    var pw=$("lockPw").value.trim(); if(!pw) return;
     $("lockBtn").disabled=true;
     api("registros",{},pw).then(function(j){
       $("lockBtn").disabled=false;
@@ -4504,6 +4506,8 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   });
 
   var start=lsGet(LS_TAB)||"shopee"; if(ids.indexOf(start)<0 && start!=="banco") start="shopee";
+ // olho para mostrar a senha digitada
+  document.querySelectorAll(".inp .eye").forEach(function(b){ b.addEventListener("click",function(){ var i=b.parentNode.querySelector("input"); var v=i.type==="password"; i.type=v?"text":"password"; b.classList.toggle("on",v); b.setAttribute("aria-label",v?"Esconder senha":"Mostrar senha"); i.focus(); }); });
   // ---------- entrada: usuário + senha da equipe ----------
   function usuarioAtual(){ try{ return sessionStorage.getItem(SS_USR)||""; }catch(e){ return gUser||""; } }
   var gUser="";
@@ -4524,7 +4528,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   $("gGo").addEventListener("click",function(){
     if(!gPick){ msg($("gMsg"),"Escolha o usuário.",false); return; }
     if(key()){ entrar(gPick); return; }
-    var pw=$("gPw").value; if(!pw){ msg($("gMsg"),"Digite a senha da equipe.",false); $("gPw").focus(); return; }
+    var pw=$("gPw").value.trim(); if(!pw){ msg($("gMsg"),"Digite a senha da equipe.",false); $("gPw").focus(); return; }
     $("gGo").disabled=true; msg($("gMsg"),"Conferindo...",true);
     api("produtos",{},pw).then(function(j){
       $("gGo").disabled=false;
