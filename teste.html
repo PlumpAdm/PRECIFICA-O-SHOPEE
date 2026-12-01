@@ -133,6 +133,7 @@ tbody tr:last-child td{border-bottom:0}
 .ask{max-width:460px}
 .ask p{margin:10px 0 0;font-size:14px;line-height:1.45}
 .users button.add{border-style:dashed;color:var(--muted)}
+@media (min-width:1700px){.head2{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}}
 </style>
 </head>
 <body>
@@ -376,6 +377,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 .pin label{font-size:13px;font-weight:700;white-space:nowrap}
@@ -478,9 +497,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
           &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Shopee (CNPJ)&lt;/summary&gt;
@@ -510,7 +530,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -651,7 +671,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
       [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
-      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
@@ -1088,6 +1108,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 .pin label{font-size:13px;font-weight:700;white-space:nowrap}
@@ -1200,9 +1238,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
           &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas do Mercado Livre&lt;/summary&gt;
@@ -1236,7 +1275,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -1379,7 +1418,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
       [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
-      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
@@ -1833,6 +1872,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 .pin label{font-size:13px;font-weight:700;white-space:nowrap}
@@ -1935,9 +1992,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
           &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas do TikTok Shop&lt;/summary&gt;
@@ -1974,7 +2032,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -2118,7 +2176,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
       [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
-      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
@@ -2556,6 +2614,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 .pin label{font-size:13px;font-weight:700;white-space:nowrap}
@@ -2658,9 +2734,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
           &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Temu&lt;/summary&gt;
@@ -2696,7 +2773,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -2834,7 +2911,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
       [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
-      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
@@ -3273,6 +3350,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .ruler .inner{min-width:0}
 }
 
+.tables &gt; .cmpx{grid-column:1/-1}
+@media (min-width:1700px){
+  .grid.split main{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}
+  .colR &gt; .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tables &gt; .cmpx{grid-column:auto}
+  .tables .panel{padding:14px 14px}
+  .tables h2{font-size:15px}
+  .tables .sub{min-height:32px}
+  .cmpx table th,.cmpx table td{padding:5px 3px}
+  .cmpx .verd{font-size:12px;padding:8px 10px}
+  aside.panel{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));column-gap:8px;padding:10px 14px}
+  aside.panel .field{margin:0 0 4px}
+  aside.panel .field label{font-size:11px;margin-bottom:3px}
+  aside.panel .inp input,aside.panel .inp select{padding:6px 8px;font-size:14px}
+  aside.panel .inp span{padding:0 6px;font-size:12px}
+  aside.panel &gt; .row-actions button{height:34px;font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+  aside.panel &gt; h2{font-size:14px}
+}
 .grid &gt; aside,.grid &gt; main{min-width:0}
 .pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 .pin label{font-size:13px;font-weight:700;white-space:nowrap}
@@ -3375,9 +3470,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
           &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
+        &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div class=&quot;sub&quot;&gt;Diferença entre o preço do anúncio e o sugerido&lt;/div&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
+      
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Shein&lt;/summary&gt;
@@ -3414,7 +3510,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -3552,7 +3648,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
     var rowsC=[
       [temCupom?&quot;Preço no anúncio&quot;:&quot;Preço de venda&quot;, brl(aPr), brl(aSg), dif(dP, brl)]].concat(temCupom?[[&quot;Cliente paga (com cupom)&quot;, brl(pr.P), brl(sg.P), dif(pr.P-sg.P, brl)]]:[]).concat([
-      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Taxas e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
       [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
       [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
       [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
