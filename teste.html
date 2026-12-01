@@ -359,11 +359,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -375,6 +375,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -449,28 +467,20 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Shopee (CNPJ)&lt;/summary&gt;
@@ -500,7 +510,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -611,6 +621,47 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     var maxB = bands[bandOf(target)].max, g = 0;
     while(toPago(real) &gt; maxB + 1e-9 &amp;&amp; g&lt;5){ full = r2(full-0.01); real = d&gt;0 ? r2(full*(1-d)) : full; g++; }
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
+  }
+
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cmpRender(pr, sg, p){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ];
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      var folga=pr.P-eq;
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
+         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
   }
 
   function simChips(){
@@ -770,9 +821,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(sp, p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -1016,11 +1068,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -1032,6 +1084,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -1116,28 +1186,20 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas do Mercado Livre&lt;/summary&gt;
@@ -1171,7 +1233,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -1284,6 +1346,47 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     var maxB = bands[bandOf(target)].max, g = 0;
     while(toPago(real) &gt; maxB + 1e-9 &amp;&amp; g&lt;5){ full = r2(full-0.01); real = d&gt;0 ? r2(full*(1-d)) : full; g++; }
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
+  }
+
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cmpRender(pr, sg, p){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ];
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      var folga=pr.P-eq;
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
+         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
   }
 
   function simChips(){
@@ -1445,9 +1548,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(sp, p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
 
     [&quot;classico&quot;,&quot;premium&quot;].forEach(function(t){
       var pp = Object.assign({}, p, {tipo:t}), mp = minPrice(pp);
@@ -1706,11 +1810,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -1722,6 +1826,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -1796,28 +1918,20 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas do TikTok Shop&lt;/summary&gt;
@@ -1854,7 +1968,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -1968,6 +2082,47 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     var maxB = bands[bandOf(target)].max, g = 0;
     while(toPago(real) &gt; maxB + 1e-9 &amp;&amp; g&lt;5){ full = r2(full-0.01); real = d&gt;0 ? r2(full*(1-d)) : full; g++; }
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
+  }
+
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cmpRender(pr, sg, p){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ];
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      var folga=pr.P-eq;
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
+         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
   }
 
   function simChips(){
@@ -2128,9 +2283,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(sp, p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -2374,11 +2530,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -2390,6 +2546,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -2464,28 +2638,20 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Temu&lt;/summary&gt;
@@ -2521,7 +2687,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -2629,6 +2795,47 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     var maxB = bands[bandOf(target)].max, g = 0;
     while(toPago(real) &gt; maxB + 1e-9 &amp;&amp; g&lt;5){ full = r2(full-0.01); real = d&gt;0 ? r2(full*(1-d)) : full; g++; }
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
+  }
+
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cmpRender(pr, sg, p){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ];
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      var folga=pr.P-eq;
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
+         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
   }
 
   function simChips(){
@@ -2791,9 +2998,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(sp, p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
@@ -3036,11 +3244,11 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .marker i{font-size:11px;padding:1px 6px}
   .ruler .legend{font-size:11px;margin-top:0}
   /* simulador em faixa */
-  .panel:has(#tSim){padding:12px 18px}
+  .panel:has(#tSimOld){padding:12px 18px}
   .simbody{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
   .simtog{font-size:14px}
-  .panel:has(#tSim) .sim .field{margin:0}
-  .panel:has(#tSim) .scroll{display:none}
+  .panel:has(#tSimOld) .sim .field{margin:0}
+  .panel:has(#tSimOld) .scroll{display:none}
   .simh{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-self:end}
   .simh .chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 
@@ -3052,6 +3260,24 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   .colR &gt; .tables{grid-template-columns:1fr 1fr}
   .ruler .inner{min-width:0}
 }
+
+.grid &gt; aside,.grid &gt; main{min-width:0}
+.pin{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.pin label{font-size:13px;font-weight:700;white-space:nowrap}
+.pin .inp{flex:1;max-width:220px;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.pin .inp input{font-size:16px;font-weight:800}
+#tSim tr.vazio td.n{color:var(--muted)}
+.cmpx h2{margin-bottom:6px}
+.cmpx table td.n b{font-weight:800}
+.cmpx .up{color:var(--profit);font-weight:700}
+.cmpx .dn{color:var(--warn);font-weight:700}
+.cmpx .verd{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:9px;margin:0 0 10px;border-left:3px solid var(--profit);background:var(--profit-soft)}
+.cmpx .verd.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.cmpx .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmpx .eq &gt; div{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.cmpx .eq .k{font-size:11px;color:var(--muted);font-weight:600}
+.cmpx .eq .v{font-size:15px;font-weight:800}
+.cmpx .vazio{font-size:13px;color:var(--muted);padding:6px 0}
 &lt;/style&gt;
 &lt;style&gt;header{display:none}.wrap{padding-top:0}.grid{margin-top:16px}&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -3126,28 +3352,20 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
 
       &lt;div class=&quot;tables&quot;&gt;
         &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço promocional&lt;/h2&gt;
+          &lt;h2&gt;Composição no preço sugerido&lt;/h2&gt;
           &lt;div class=&quot;sub&quot; id=&quot;subPromo&quot;&gt;&lt;/div&gt;
           &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPromo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;panel&quot;&gt;
-          &lt;h2&gt;Composição no preço cheio&lt;/h2&gt;
-          &lt;div class=&quot;sub&quot; id=&quot;subFull&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;section class=&quot;panel prat&quot;&gt;
+          &lt;h2&gt;Composição no preço praticado&lt;/h2&gt;
+          &lt;div class=&quot;sub&quot; id=&quot;subPrat&quot;&gt;Digite o preço que está no anúncio hoje&lt;/div&gt;
+          &lt;div class=&quot;pin&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço praticado&lt;/label&gt;&lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 119,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div hidden&gt;&lt;div id=&quot;subFull&quot;&gt;&lt;/div&gt;&lt;table id=&quot;tFull&quot;&gt;&lt;/table&gt;&lt;/div&gt;
         &lt;/section&gt;
       &lt;/div&gt;
 
-      &lt;section class=&quot;panel simbox closed&quot; id=&quot;simBox&quot; style=&quot;margin-top:20px&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;simtog&quot; id=&quot;simTog&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;simBody&quot;&gt;&lt;span class=&quot;simtit&quot;&gt;Simular outro preço&lt;/span&gt;&lt;span class=&quot;simhint&quot; id=&quot;simHint&quot;&gt;Abrir&lt;/span&gt;&lt;span class=&quot;chev&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9662;&lt;/span&gt;&lt;/button&gt;
-        &lt;div class=&quot;simbody&quot; id=&quot;simBody&quot;&gt;
-        &lt;div class=&quot;sim&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;simP&quot;&gt;Preço de venda final&lt;/label&gt;
-            &lt;div class=&quot;inp&quot;&gt;&lt;span&gt;R$&lt;/span&gt;&lt;input id=&quot;simP&quot; inputmode=&quot;decimal&quot; placeholder=&quot;Ex.: 94,90&quot; data-key=&quot;simP&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;scroll&quot; style=&quot;margin-top:14px&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;
-        &lt;div class=&quot;simh&quot; id=&quot;simH&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      &lt;section class=&quot;panel cmpx&quot; id=&quot;cmpBox&quot; style=&quot;margin-top:20px&quot; aria-live=&quot;polite&quot;&gt;&lt;h2&gt;Praticado × Sugerido&lt;/h2&gt;&lt;div id=&quot;cmpBody&quot;&gt;&lt;/div&gt;&lt;/section&gt;
 
       &lt;details class=&quot;panel&quot; id=&quot;tabDetails&quot;&gt;
         &lt;summary&gt;Tabela de taxas da Shein&lt;/summary&gt;
@@ -3184,7 +3402,7 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     function apply(){
       if(mq.matches){
         if(gridEl.classList.contains(&quot;split&quot;)) return;
-        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
+        [q(&quot;:scope &gt; .hero&quot;), asideEl, q(&quot;:scope &gt; .compare&quot;), q(&quot;:scope &gt; .ruler&quot;), q(&quot;:scope &gt; .alerts&quot;), q(&quot;:scope &gt; .cmpx&quot;)].forEach(function(x){ if(x) L.appendChild(x); });
         [q(&quot;:scope &gt; .tables&quot;), q(&quot;:scope &gt; section.panel:not(.ruler)&quot;), q(&quot;:scope &gt; details&quot;)].forEach(function(x){ if(x) R.appendChild(x); });
         mainEl.appendChild(L); mainEl.appendChild(R); gridEl.classList.add(&quot;split&quot;);
       } else {
@@ -3292,6 +3510,47 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     var maxB = bands[bandOf(target)].max, g = 0;
     while(toPago(real) &gt; maxB + 1e-9 &amp;&amp; g&lt;5){ full = r2(full-0.01); real = d&gt;0 ? r2(full*(1-d)) : full; g++; }
     return {full:full, anun:real, pago:toPago(real), semAjuste:toPago(target), tipo:t, c:c};
+  }
+
+
+  // ---- praticado x sugerido ----
+  // menor preço sem prejuízo, andando a partir do praticado (as faixas podem mudar o lucro)
+  function equilibrio(p, P0){
+    if(!(p.C&gt;0)) return null;
+    var c=Math.round(P0*100), ok=function(c){ return breakdown(c/100,p).lucro&gt;=-0.004; };
+    if(ok(c)){ while(c&gt;1 &amp;&amp; ok(c-1)) c--; return c/100; }
+    var lim=c+100000; while(c&lt;lim &amp;&amp; !ok(c)) c++; return c&lt;lim ? c/100 : null;
+  }
+  function cmpRender(pr, sg, p){
+    var box=document.getElementById(&quot;cmpBody&quot;); if(!box) return;
+    if(!sg){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Informe o custo para ver o preço sugerido.&lt;/div&gt;&#x27;; return; }
+    if(!pr){ box.innerHTML=&#x27;&lt;div class=&quot;vazio&quot;&gt;Digite o &lt;b&gt;preço praticado&lt;/b&gt; (o que está no anúncio hoje) na tabela de composição para comparar com o sugerido.&lt;/div&gt;&#x27;; return; }
+    var tx=function(b){ return b.P - b.lucro - p.C - p.E; };
+    var dif=function(v, fmt, inv){ if(Math.abs(v)&lt;0.005) return &#x27;&lt;span&gt;=&lt;/span&gt;&#x27;; var good = inv ? v&lt;0 : v&gt;0; return &#x27;&lt;span class=&quot;&#x27;+(good?&quot;up&quot;:&quot;dn&quot;)+&#x27;&quot;&gt;&#x27;+(v&gt;0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(v))+&#x27;&lt;/span&gt;&#x27;; };
+    var pp=function(v){ return (v*100).toLocaleString(&quot;pt-BR&quot;,{minimumFractionDigits:1,maximumFractionDigits:1})+&quot; p.p.&quot;; };
+    var dP=pr.P-sg.P, dL=pr.lucro-sg.lucro, v;
+    if(pr.lucro&lt;0) v=[&#x27;w&#x27;,&#x27;No preço praticado a venda dá &lt;b&gt;prejuízo de &#x27;+brl(-pr.lucro)+&#x27;&lt;/b&gt; por unidade. O sugerido é &#x27;+brl(sg.P)+&#x27;.&#x27;];
+    else if(dP&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(-dP)+&#x27; abaixo&lt;/b&gt; do sugerido: o lucro cai &#x27;+brl(-dL)+&#x27; por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo, meta &#x27;+pct(sg.mCusto)+&#x27;).&#x27;];
+    else if(dP&gt;0.005 &amp;&amp; dL&lt;-0.005) v=[&#x27;w&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido, mas o lucro é &lt;b&gt;&#x27;+brl(-dL)+&#x27; menor&lt;/b&gt;&#x27;+(pr.bi!==sg.bi?&#x27; porque o preço cai em outra faixa de taxa&#x27;:&#x27;&#x27;)+&#x27; (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else if(dP&gt;0.005) v=[&#x27;&#x27;,&#x27;O praticado está &lt;b&gt;&#x27;+brl(dP)+&#x27; acima&lt;/b&gt; do sugerido: &#x27;+brl(dL)+&#x27; a mais de lucro por venda (&#x27;+pct(pr.mCusto)+&#x27; sobre o custo).&#x27;];
+    else v=[&#x27;&#x27;,&#x27;O praticado é igual ao sugerido.&#x27;];
+    var rowsC=[
+      [&quot;Preço de venda&quot;, brl(pr.P), brl(sg.P), dif(dP, brl)],
+      [&quot;Taxas, comissões e impostos&quot;, brl(-tx(pr)), brl(-tx(sg)), dif(tx(pr)-tx(sg), brl, true)],
+      [&quot;Lucro líquido&quot;, &#x27;&lt;b&gt;&#x27;+brl(pr.lucro)+&#x27;&lt;/b&gt;&#x27;, &#x27;&lt;b&gt;&#x27;+brl(sg.lucro)+&#x27;&lt;/b&gt;&#x27;, dif(dL, brl)],
+      [&quot;Margem sobre o custo&quot;, pct(pr.mCusto), pct(sg.mCusto), dif(pr.mCusto-sg.mCusto, pp)],
+      [&quot;Faixa de taxa&quot;, bandFee(pr.b), bandFee(sg.b), pr.bi===sg.bi ? &#x27;&lt;span&gt;mesma&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dn&quot;&gt;outra faixa&lt;/span&gt;&#x27;]
+    ];
+    var h=&#x27;&lt;div class=&quot;verd &#x27;+v[0]+&#x27;&quot;&gt;&#x27;+v[1]+&#x27;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Praticado&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Sugerido&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Diferença&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+    rowsC.forEach(function(r){ h+=&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[2]+&#x27;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&#x27;+r[3]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+    h+=&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+    var eq=equilibrio(p, pr.P);
+    if(eq!==null){
+      var folga=pr.P-eq;
+      h+=&#x27;&lt;div class=&quot;eq&quot;&gt;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;Menor preço sem prejuízo&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;&#x27;+brl(eq)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
+         &#x27;&lt;div&gt;&lt;div class=&quot;k&quot;&gt;&#x27;+(folga&gt;=0?&#x27;Quanto o praticado ainda pode baixar&#x27;:&#x27;Quanto falta subir para não ter prejuízo&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;v &#x27;+(folga&gt;=0?&#x27;up&#x27;:&#x27;dn&#x27;)+&#x27;&quot;&gt;&#x27;+brl(Math.abs(folga))+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+    box.innerHTML=h;
   }
 
   function simChips(){
@@ -3455,9 +3714,10 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
       var sb = breakdown(sp, p);
       $(&quot;tSim&quot;).innerHTML = rows(sb, p);
     } else {
-      $(&quot;tSim&quot;).innerHTML = &#x27;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;note&quot;&gt;Digite um preço para ver a composição e o lucro nele.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&#x27;;
+      $(&quot;tSim&quot;).innerHTML = (promoBd ? rows(promoBd, p) : &#x27;&lt;tbody&gt;&lt;/tbody&gt;&#x27;).replace(/&lt;td class=&quot;n( note)?&quot;&gt;[^&lt;]*&lt;\/td&gt;/g,&#x27;&lt;td class=&quot;n$1&quot;&gt;—&lt;/td&gt;&#x27;).replace(/&lt;tr class=&quot;total[^&quot;]*&quot;&gt;/,&#x27;&lt;tr class=&quot;total&quot;&gt;&#x27;).replace(/&lt;tr&gt;/g,&#x27;&lt;tr class=&quot;vazio&quot;&gt;&#x27;);
     }
-    simChips();
+    $(&quot;subPrat&quot;).textContent = sp&gt;0 ? &quot;Faixa &quot;+bandLabel(sb.b)+&quot; · &quot;+bandFee(sb.b) : &quot;Digite o preço que está no anúncio hoje&quot;;
+    cmpRender(sp&gt;0 ? sb : null, promoBd, p);
 
     $(&quot;alerts&quot;).innerHTML = alerts.map(function(a){ return &#x27;&lt;div class=&quot;alert&#x27;+(a[1]?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+a[0]+&#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;);
   }
