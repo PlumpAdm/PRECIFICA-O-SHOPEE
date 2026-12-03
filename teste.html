@@ -54,11 +54,13 @@ iframe.on{display:block}
 #geral.on{display:block}
 .gctl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin:14px 0}
 .gctl label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700}
+.gdica{font-size:13px;color:var(--muted);max-width:640px;line-height:1.45}
 .gctl select{min-width:300px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
 .gverd{font-size:15px;line-height:1.5;padding:14px 16px;border-radius:12px;margin:0 0 14px;border-left:4px solid var(--profit);background:var(--profit-soft)}
 .gverd.w{border-left-color:var(--warn);background:var(--warn-soft)}
 .gverd b{font-size:18px}
 #gTab td.n,#gTab th.n{text-align:right}
+#gTab input.pp{width:96px}
 #gTab input{width:74px;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit}
 #gTab tr.tot td{font-weight:800;border-top:2px solid var(--line)}
 #gTab .neg{color:var(--warn);font-weight:700}
@@ -4112,15 +4114,13 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
     <h2 id="gTitle">Média geral dos marketplaces</h2>
     <div class="note">Cada marketplace calcula o lucro com as próprias regras (taxas, ADS, afiliado, cupom, nota fiscal). A média é ponderada pelo peso de cada um nas vendas.</div>
     <div class="gctl">
-      <label for="gModo">Preço usado em cada marketplace
-        <select id="gModo"><option value="prat">Praticado (se preenchido na aba; senão o sugerido)</option><option value="sug">Sugerido</option></select>
-      </label>
+      <div class="gdica">Digite o <b>preço praticado</b> de cada marketplace (ex.: o preço médio vendido do UpSeller). Sem praticado, a conta usa o sugerido.</div>
       <button type="button" id="gReset">Restaurar pesos de novembro/2026</button>
     </div>
     <div class="gverd" id="gVerd" aria-live="polite"></div>
     <div class="scroll"><table id="gTab"></table></div>
     <p class="gnote" id="gSync"></p>
-    <p class="gnote">Pesos padrão: pedidos válidos de novembro/2026 no UpSeller (Shopee 1.106, Mercado Livre 594, TikTok Shop 709, Temu 25, Shein 0). Edite à vontade para simular outro cenário; se a soma não der 100%, a média usa a proporção entre eles.</p>
+    <p class="gnote">Pesos padrão: pedidos válidos de novembro/2026 no UpSeller (Shopee 1.106, Mercado Livre 594, TikTok Shop 709, Temu 25, Shein 0). Ao mudar o peso de um marketplace, os outros se ajustam na mesma proporção para a soma ficar sempre em 100%.</p>
   </div>
 </section>
 
@@ -4546,49 +4546,63 @@ button:focus-visible{outline:3px solid var(--plum-soft);outline-offset:1px}
   var PESOS_NOV={shopee:45.44, ml:24.40, tiktok:29.13, temu:1.03, shein:0};
   var LS_PESOS="mkPricing.pesos", LS_GMODO="mkPricing.gModo";
   function pesos(){ try{ var p=JSON.parse(lsGet(LS_PESOS)||"null"); if(p) return p; }catch(e){} return Object.assign({},PESOS_NOV); }
-  function lerMk(k, modo){
+  function lerMk(k){
     var d=doc(k); if(!d) return null;
     var custo=num((d.getElementById("custo")||{}).value);
     var sp=num((d.getElementById("simP")||{}).value);
     var tot=function(id){ var t=d.querySelector("#"+id+" tr.total td:last-child"); return t ? num(t.textContent) : NaN; };
-    var r;
-    if(modo==="prat" && sp>0) r={preco:sp, lucro:tot("tSim"), base:"Praticado"};
-    else r={preco:num(d.getElementById("promoV").textContent), lucro:tot("tPromo"), base:"Sugerido"};
-    r.custo=custo; r.ok=custo>0 && isFinite(r.lucro) && r.preco>0;
+    var sug=num(d.getElementById("promoV").textContent);
+    var r = sp>0 ? {preco:sp, lucro:tot("tSim"), base:"Praticado"} : {preco:sug, lucro:tot("tPromo"), base:"Sugerido"};
+    r.sug=sug; r.prat=sp>0?sp:0; r.custo=custo; r.ok=custo>0 && isFinite(r.lucro) && r.preco>0;
     r.margem = r.ok ? r.lucro/custo : NaN;
     return r;
   }
   function pct1(v){ return (v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%"; }
+  function n2(v){ return (+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  // muda o peso de um marketplace e reparte o resto entre os outros, na mesma proporção, para somar 100%
+  function ajustaPeso(k, x){
+    var p=pesos(); x=Math.min(100,Math.max(0,x)); var outros=ids.filter(function(o){return o!==k;});
+    var somaO=outros.reduce(function(s,o){return s+(+p[o]||0);},0), resto=100-x;
+    outros.forEach(function(o){ p[o]= somaO>0 ? (+p[o]||0)/somaO*resto : resto/outros.length; });
+    p[k]=x; ids.forEach(function(o){ p[o]=Math.round(p[o]*100)/100; });
+    var dif=Math.round((100-ids.reduce(function(s,o){return s+p[o];},0))*100)/100;
+    if(dif){ var maior=outros.reduce(function(m,o){return p[o]>p[m]?o:m;},outros[0]); p[maior]=Math.round((p[maior]+dif)*100)/100; }
+    lsSet(LS_PESOS,JSON.stringify(p));
+  }
+  function setPrat(k, v){
+    var d=doc(k); if(!d) return; var i=d.getElementById("simP"); if(!i) return;
+    i.value = v>0 ? n2(v) : ""; i.dispatchEvent(new Event("input",{bubbles:true}));
+  }
   function renderGeral(){
-    var modo=$("gModo").value, P=pesos(), linhas=[], somaP=0, somaL=0, somaM=0, somaC=0;
-    ids.forEach(function(k){ var r=lerMk(k,modo); var w=+P[k]||0; linhas.push([k,r,w]); if(r&&r.ok&&w>0){ somaP+=w; somaL+=w*r.lucro; somaM+=w*r.margem; somaC+=w*r.custo; } });
+    var P=pesos(), linhas=[], somaP=0, somaL=0, somaM=0, somaPreco=0;
+    ids.forEach(function(k){ var r=lerMk(k); var w=+P[k]||0; linhas.push([k,r,w]); if(r&&r.ok&&w>0){ somaP+=w; somaL+=w*r.lucro; somaM+=w*r.margem; somaPreco+=w*r.preco; } });
     $("gTitle").textContent = "Média geral dos marketplaces" + (sel ? " – "+sel.produto : "");
-    var h='<thead><tr><th>Marketplace</th><th class="n">Peso nas vendas</th><th class="n">Preço</th><th class="n">Lucro por peça</th><th class="n">Margem sobre o custo</th><th class="n">Lucro × peso</th></tr></thead><tbody>';
+    var h='<thead><tr><th>Marketplace</th><th class="n">Peso nas vendas</th><th class="n">Preço sugerido</th><th class="n">Preço praticado</th><th class="n">Lucro por peça</th><th class="n">Margem sobre o custo</th><th class="n">Lucro × peso</th></tr></thead><tbody>';
     var somaPesoTela=0;
-    linhas.forEach(function(x){ var k=x[0], r=x[1], w=x[2]; somaPesoTela+=w;
-      var ok=r&&r.ok;
-      h+='<tr><td>'+NOMES[k]+'</td><td class="n"><input type="number" min="0" step="0.01" data-k="'+k+'" value="'+w+'" aria-label="Peso '+NOMES[k]+' em %"> %</td>'+
-        '<td class="n">'+(ok?brl(r.preco)+'<div class="base">'+r.base+'</div>':'—')+'</td>'+
-        '<td class="n '+(ok?(r.lucro<0?'neg':'pos'):'')+'">'+(ok?brl(r.lucro):'—')+'</td>'+
+    linhas.forEach(function(x){ var k=x[0], r=x[1], w=x[2]; somaPesoTela+=w; var ok=r&&r.ok;
+      h+='<tr><td>'+NOMES[k]+'</td>'+
+        '<td class="n"><input type="text" inputmode="decimal" data-w="'+k+'" value="'+n2(w)+'" aria-label="Peso '+NOMES[k]+' em %"> %</td>'+
+        '<td class="n">'+(r&&r.sug>0?brl(r.sug):'—')+'</td>'+
+        '<td class="n">R$ <input class="pp" type="text" inputmode="decimal" data-p="'+k+'" value="'+(r&&r.prat>0?n2(r.prat):'')+'" placeholder="'+(r&&r.sug>0?n2(r.sug):'')+'" aria-label="Preço praticado '+NOMES[k]+'"></td>'+
+        '<td class="n '+(ok?(r.lucro<0?'neg':'pos'):'')+'">'+(ok?brl(r.lucro):'—')+(ok?'<div class="base">no '+r.base.toLowerCase()+'</div>':'')+'</td>'+
         '<td class="n">'+(ok?pct1(r.margem):'—')+'</td>'+
         '<td class="n">'+(ok&&w>0?brl(r.lucro*w/100):'—')+'</td></tr>';
     });
-    var mL = somaP>0 ? somaL/somaP : NaN, mM = somaP>0 ? somaM/somaP : NaN;
-    h+='</tbody><tfoot><tr class="tot"><td>Média ponderada</td><td class="n">'+somaPesoTela.toLocaleString("pt-BR",{maximumFractionDigits:2})+' %</td><td></td><td class="n '+(mL<0?'neg':'pos')+'">'+(isFinite(mL)?brl(mL):'—')+'</td><td class="n">'+(isFinite(mM)?pct1(mM):'—')+'</td><td></td></tr></tfoot>';
+    var mL = somaP>0 ? somaL/somaP : NaN, mM = somaP>0 ? somaM/somaP : NaN, mPreco = somaP>0 ? somaPreco/somaP : NaN;
+    h+='</tbody><tfoot><tr class="tot"><td>Média ponderada</td><td class="n">'+n2(somaPesoTela)+' %</td><td></td><td class="n">'+(isFinite(mPreco)?brl(mPreco):'—')+'</td><td class="n '+(mL<0?'neg':'pos')+'">'+(isFinite(mL)?brl(mL):'—')+'</td><td class="n">'+(isFinite(mM)?pct1(mM):'—')+'</td><td></td></tr></tfoot>';
     $("gTab").innerHTML=h;
-    $("gTab").querySelectorAll("input[data-k]").forEach(function(i){ i.addEventListener("change",function(){ var p=pesos(); p[i.dataset.k]=Math.max(0,num(i.value)); lsSet(LS_PESOS,JSON.stringify(p)); renderGeral(); }); });
+    $("gTab").querySelectorAll("input[data-w]").forEach(function(i){ i.addEventListener("change",function(){ ajustaPeso(i.dataset.w, num(i.value)); renderGeral(); }); i.addEventListener("keydown",function(e){ if(e.key==="Enter") i.blur(); }); });
+    $("gTab").querySelectorAll("input[data-p]").forEach(function(i){ i.addEventListener("change",function(){ setPrat(i.dataset.p, num(i.value)); setTimeout(renderGeral,80); }); i.addEventListener("keydown",function(e){ if(e.key==="Enter") i.blur(); }); });
     var v=$("gVerd");
     if(!(somaP>0)){ v.className="gverd w"; v.innerHTML="Informe o custo do produto nas abas dos marketplaces e pelo menos um peso maior que zero."; }
-    else if(mL<0){ v.className="gverd w"; v.innerHTML="Na média você tem <b>prejuízo de "+brl(-mL)+"</b> por peça ("+pct1(mM)+" sobre o custo)."; }
-    else { v.className="gverd"; v.innerHTML="Na média você lucra <b>"+brl(mL)+"</b> por peça (<b>"+pct1(mM)+"</b> sobre o custo)."; }
+    else if(mL<0){ v.className="gverd w"; v.innerHTML="Na média você tem <b>prejuízo de "+brl(-mL)+"</b> por peça ("+pct1(mM)+" sobre o custo). Preço médio: "+brl(mPreco)+"."; }
+    else { v.className="gverd"; v.innerHTML="Na média você lucra <b>"+brl(mL)+"</b> por peça (<b>"+pct1(mM)+"</b> sobre o custo). Preço médio: "+brl(mPreco)+"."; }
     var neg=linhas.filter(function(x){return x[1]&&x[1].ok&&x[2]>0&&x[1].lucro<0;}).map(function(x){return NOMES[x[0]];});
     if(neg.length && mL>=0){ v.innerHTML+=" Atenção: "+neg.join(", ")+" "+(neg.length>1?"estão":"está")+" no prejuízo e "+(neg.length>1?"são compensados":"é compensado")+" pelos outros."; }
     var s=$("gSync");
     if($("sync").checked){ s.className="gnote alert"; s.textContent="A opção “Usar os mesmos dados em todas as abas” está ligada: ADS, afiliado, cupom e nota fiscal estão iguais em todos os marketplaces. Para uma média real, desligue a opção e ajuste cada aba."; }
     else { s.className="gnote"; s.textContent="Cada marketplace está usando os próprios dados (ADS, afiliado, cupom, nota fiscal)."; }
   }
-  $("gModo").value = lsGet(LS_GMODO)||"prat";
-  $("gModo").addEventListener("change",function(){ lsSet(LS_GMODO,$("gModo").value); renderGeral(); });
   $("gReset").addEventListener("click",function(){ lsDel(LS_PESOS); renderGeral(); });
 
   var start=lsGet(LS_TAB)||"shopee"; if(ids.indexOf(start)<0 && start!=="banco" && start!=="geral") start="shopee";
